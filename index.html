@@ -15,11 +15,10 @@
 
         .input-field {
             @apply w-full py-3 text-lg border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all;
-            padding-left: 1.25rem !important; /* 強制左邊留白 (縮排) */
+            padding-left: 1.25rem !important;
             min-height: 3.5rem; 
         }
 
-        /* 數字輸入框統一置中 */
         .input-number {
             @apply w-full py-2 text-xl font-medium border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all bg-white;
             text-align: center !important; 
@@ -33,7 +32,6 @@
             margin: 0;
         }
 
-        /* 唯讀欄位 */
         .readonly-field {
             @apply bg-gray-100 border border-gray-200 text-gray-800 cursor-not-allowed;
         }
@@ -49,7 +47,7 @@
         @media print {
             @page {
                 size: A4 portrait;
-                margin: 10mm; 
+                margin: 8mm 10mm; 
             }
 
             body {
@@ -57,6 +55,8 @@
                 margin: 0;
                 padding: 0;
                 color: #000;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
             }
 
             .container {
@@ -67,24 +67,22 @@
                 border: none !important;
             }
 
-            /* 基本資料雙欄並排 */
             .print-grid-2 {
                 display: grid !important;
                 grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-                gap: 1rem !important;
+                gap: 0.5rem !important;
             }
 
-            /* 列印時：標題變小變淡，內容變大變粗 */
             label.print-label {
-                font-size: 0.875rem !important;
+                font-size: 0.8rem !important;
                 font-weight: 500 !important;
-                color: #6b7280 !important; 
-                margin-bottom: 0.25rem !important;
+                color: #4b5563 !important; 
+                margin-bottom: 0.15rem !important;
                 white-space: nowrap !important;
             }
 
             input.print-value, select.print-value {
-                font-size: 1.25rem !important;
+                font-size: 1.15rem !important;
                 font-weight: 900 !important;
                 color: #000 !important;
                 border: none !important;
@@ -97,7 +95,6 @@
                 -webkit-appearance: none !important;
             }
 
-            /* 強制日期等區塊不換行 */
             .print-no-wrap {
                 white-space: nowrap !important;
                 display: flex !important;
@@ -109,43 +106,70 @@
                 display: none !important;
             }
 
-            /* 針對列印版將特定區塊併為一列 */
             .print-inline-flex {
                 display: flex !important;
                 flex-direction: row !important;
                 align-items: center !important;
-                gap: 1rem !important;
-            }
-
-            .print-mb-0 {
-                margin-bottom: 0 !important;
-            }
-
-            /* 縮小列印時的間距與 padding 以節省空間 */
-            .print-compact-p {
-                padding: 0.5rem !important;
-            }
-            .print-compact-gap {
                 gap: 0.5rem !important;
             }
+
+            .print-compact-p {
+                padding: 0.35rem 0.5rem !important;
+            }
+            .print-compact-gap {
+                gap: 0.35rem !important;
+            }
             
-            /* 讓公式文字跟標題並排 */
             .print-formula-inline {
                 display: inline-block !important;
                 margin-left: 0.5rem !important;
                 margin-bottom: 0 !important;
             }
 
-            /* 縮小總結區塊的間距 */
             .print-section-mb {
-                margin-bottom: 1rem !important;
+                margin-bottom: 0.4rem !important;
             }
             
-            /* 職稱與薪資撥款日期並排的 grid 設定 */
             .print-title-date-grid {
                  display: grid !important;
                  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-                 gap: 1rem !important;
+                 gap: 0.5rem !important;
+            }
+
+            /* 申請補助款專用列印卡片 */
+            .print-subsidy-card {
+                background-color: #fef3c7 !important; /* 顯眼淡琥珀黃 */
+                border: 2px solid #f59e0b !important;
+                border-radius: 0.6rem !important;
+                padding: 0.6rem 1rem !important;
+                margin-top: 0.4rem !important;
+                margin-bottom: 0.75rem !important; /* 與下方扣減細項拉開間距 */
+            }
+
+            /* 列印版明細專用小表格 */
+            .print-detail-box {
+                background: #f8fafc !important;
+                border: 1px solid #cbd5e1 !important;
+                border-radius: 0.5rem !important;
+                padding: 0.35rem 0.6rem !important;
+                margin-top: 0.4rem !important;
+            }
+            .print-detail-box table {
+                width: 100% !important;
+                border-collapse: collapse !important;
+            }
+            .print-detail-box th {
+                font-size: 0.75rem !important;
+                color: #475569 !important;
+                padding: 0.15rem 0.25rem !important;
+                text-align: center !important;
+                border-bottom: 1px solid #cbd5e1 !important;
+            }
+            .print-detail-box td {
+                font-size: 0.85rem !important;
+                font-weight: 700 !important;
+                padding: 0.2rem 0.25rem !important;
+                text-align: center !important;
             }
         }
     </style>
@@ -154,16 +178,17 @@
 
     <form id="main-form" class="container mx-auto max-w-7xl bg-white p-6 md:p-10 rounded-xl shadow-lg border border-gray-100">
         
-        <div class="text-center mb-8 border-b-2 pb-4 border-gray-200 print-section-mb">
+        <div class="text-center mb-6 border-b-2 pb-3 border-gray-200 print-section-mb">
             <h1 class="text-3xl md:text-4xl font-black text-gray-800 tracking-wider">薪資印領清冊 <span class="text-blue-700">補助款計算總表</span></h1>
         </div>
 
-        <section class="mb-8 print-section-mb">
-            <h2 class="text-2xl font-bold text-blue-800 mb-4 border-l-8 border-blue-600 pl-4 print-mb-0">1. 基本資料</h2>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 print-grid-2 bg-slate-50 p-6 rounded-xl border border-slate-200 print:bg-transparent print:border-none print:p-0 print-compact-gap">
+        <!-- 1. 基本資料 -->
+        <section class="mb-6 print-section-mb">
+            <h2 class="text-xl md:text-2xl font-bold text-blue-800 mb-3 border-l-8 border-blue-600 pl-4 print:mb-1">1. 基本資料</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 print-grid-2 bg-slate-50 p-4 rounded-xl border border-slate-200 print:bg-transparent print:border-none print:p-0 print-compact-gap">
                 
                 <div class="flex flex-col">
-                    <label class="text-lg font-bold text-gray-700 mb-2 print-label">分類 <span class="text-red-500 no-print">*</span></label>
+                    <label class="text-base font-bold text-gray-700 mb-1 print-label">分類 <span class="text-red-500 no-print">*</span></label>
                     <select id="org-type" class="input-field cursor-pointer bg-white shadow-sm print-value" required>
                         <option value="" disabled>請選擇分類</option>
                         <option value="private">私部門</option>
@@ -171,43 +196,40 @@
                     </select>
                 </div>
                 <div class="flex flex-col">
-                    <label class="text-lg font-bold text-gray-700 mb-2 print-label">單位名稱 <span class="text-red-500 no-print">*</span></label>
+                    <label class="text-base font-bold text-gray-700 mb-1 print-label">單位名稱 <span class="text-red-500 no-print">*</span></label>
                     <input type="text" id="org-name" class="input-field shadow-sm print-value" placeholder="請輸入單位名稱" required>
                 </div>
                 
                 <div class="flex flex-col">
-                    <label class="text-lg font-bold text-gray-700 mb-2 print-label">學生姓名 <span class="text-red-500 no-print">*</span></label>
+                    <label class="text-base font-bold text-gray-700 mb-1 print-label">學生姓名 <span class="text-red-500 no-print">*</span></label>
                     <input type="text" id="student-name" class="input-field shadow-sm print-value" placeholder="請輸入姓名" required>
                 </div>
                 <div class="flex flex-col">
-                    <label class="text-lg font-bold text-gray-700 mb-2 print-label">身分證字號 <span class="text-red-500 no-print">*</span></label>
+                    <label class="text-base font-bold text-gray-700 mb-1 print-label">身分證字號 <span class="text-red-500 no-print">*</span></label>
                     <input type="text" id="student-id" class="input-field uppercase shadow-sm print-value" placeholder="請輸入身分證字號" required>
                 </div>
                 
-                <!-- 職稱與撥款日期在列印時並排 -->
                 <div class="md:col-span-2 print:col-span-2 print-title-date-grid">
                     <div class="flex flex-col">
-                        <label class="text-lg font-bold text-gray-700 mb-2 print-label">職稱 <span class="text-red-500 no-print">*</span></label>
+                        <label class="text-base font-bold text-gray-700 mb-1 print-label">職稱 <span class="text-red-500 no-print">*</span></label>
                         <input type="text" id="job-title" class="input-field shadow-sm print-value" placeholder="請輸入職稱" required>
                     </div>
                     <div class="flex flex-col">
-                        <label class="text-lg font-bold text-gray-700 mb-2 print-label">薪資撥款日期 <span class="text-red-500 no-print">*</span></label>
+                        <label class="text-base font-bold text-gray-700 mb-1 print-label">薪資撥款日期 <span class="text-red-500 no-print">*</span></label>
                         <input type="date" id="pay-date" class="input-field shadow-sm px-5 print-value" required>
                     </div>
                 </div>
 
                 <div class="flex flex-col md:col-span-2 print:col-span-2">
-                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 print:gap-10 print-no-wrap print-compact-gap">
-                        
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 print-no-wrap print-compact-gap">
                         <div class="flex flex-col flex-1">
-                            <label class="text-lg font-bold text-gray-700 mb-2 print-label">請領期間 <span class="text-red-500 no-print">*</span> <span class="text-sm text-gray-500 font-normal no-print">(選擇起始日，自動代入 30 天)</span></label>
-                            <div class="flex flex-wrap items-center gap-4 print-no-wrap print-compact-gap">
-                                <input type="date" id="start-date" class="input-field w-auto flex-1 shadow-sm cursor-pointer border-blue-300 bg-blue-50/30 px-5 print-value" required>
-                                <span class="font-bold text-gray-600 text-xl print:text-lg">至</span>
-                                <input type="date" id="end-date" class="input-field w-auto flex-1 readonly-field text-center print-value" readonly title="自動計算，不可修改">
-                                <span class="font-bold text-blue-900 text-base ml-2 print:text-black print:text-lg no-print">(上班天數：<span id="work-days-text" class="text-xl">0</span> 天)</span>
-                                <!-- 列印版專用的上班天數 -->
-                                <span class="hidden print:inline-block font-bold text-black text-lg ml-2">(上班天數：30 天)</span>
+                            <label class="text-base font-bold text-gray-700 mb-1 print-label">請領期間 <span class="text-red-500 no-print">*</span></label>
+                            <div class="flex flex-wrap items-center gap-3 print-no-wrap print-compact-gap">
+                                <input type="date" id="start-date" class="input-field w-auto flex-1 shadow-sm cursor-pointer border-blue-300 bg-blue-50/30 px-4 print-value" required>
+                                <span class="font-bold text-gray-600 text-lg print:text-base">至</span>
+                                <input type="date" id="end-date" class="input-field w-auto flex-1 readonly-field text-center print-value" readonly>
+                                <span class="font-bold text-blue-900 text-base ml-2 print:text-black no-print">(上班天數：<span id="work-days-text" class="text-lg">0</span> 天)</span>
+                                <span class="hidden print:inline-block font-bold text-black text-base ml-2">(上班天數：30 天)</span>
                             </div>
                         </div>
                     </div>
@@ -215,65 +237,63 @@
             </div>
         </section>
 
-        <section class="mb-10 no-print">
+        <!-- 2. 學生扣減、增加相關項目 (填寫區，列印隱藏) -->
+        <section class="mb-8 no-print">
             <h2 class="text-2xl font-bold text-blue-800 mb-4 border-l-8 border-blue-600 pl-4">2. 學生扣減、增加相關項目 <span class="text-base text-gray-500">(填寫數字)</span></h2>
             <div class="overflow-x-auto rounded-xl border-2 border-slate-200 shadow-sm bg-white">
                 <table class="w-full text-sm min-w-[1000px]">
                     <tbody>
-                        <!-- (B) 學生自付額 -->
                         <tr>
                             <td class="table-cell-border font-black text-center w-12 bg-slate-100 text-xl text-slate-500">1</td>
                             <td class="table-cell-border font-bold bg-slate-50 w-[200px] text-lg leading-snug whitespace-nowrap">
                                 (B) 學生自付額<br><span class="text-sm text-gray-500 font-normal">基本扣減項目</span>
                             </td>
-                            <td class="table-cell-border p-6">
-                                <div class="grid grid-cols-6 gap-4 items-end">
-                                    <div class="flex flex-col"><label class="block text-base font-bold text-center text-gray-600 mb-3 whitespace-nowrap">勞保</label><input type="number" id="b-labor" class="input-number calc-b h-14" value="0"></div>
-                                    <div class="flex flex-col"><label class="block text-base font-bold text-center text-gray-600 mb-3 whitespace-nowrap">就保</label><input type="number" id="b-emp" class="input-number calc-b h-14" value="0"></div>
-                                    <div class="flex flex-col"><label class="block text-base font-bold text-center text-gray-600 mb-3 whitespace-nowrap">健保(含二代)</label><input type="number" id="b-health" class="input-number calc-b h-14" value="0"></div>
-                                    <div class="flex flex-col"><label class="block text-base font-bold text-center text-gray-600 mb-3 whitespace-nowrap">勞退自提</label><input type="number" id="b-pension" class="input-number calc-b h-14" value="0"></div>
-                                    <div class="flex flex-col"><label class="block text-base font-bold text-center text-gray-600 mb-3 whitespace-nowrap">所得稅預扣</label><input type="number" id="b-tax" class="input-number calc-b h-14" value="0"></div>
-                                    <div class="flex flex-col bg-red-50 p-3 rounded-xl border border-red-200 justify-end ml-2">
-                                        <label class="block text-lg text-center font-black text-red-800 mb-2 whitespace-nowrap">合計</label>
-                                        <input type="text" id="b-total" class="input-number readonly-field text-red-700 !bg-white font-bold text-xl h-14" readonly value="0">
+                            <td class="table-cell-border p-4">
+                                <div class="grid grid-cols-6 gap-3 items-end">
+                                    <div class="flex flex-col"><label class="block text-sm font-bold text-center text-gray-600 mb-2">勞保</label><input type="number" id="b-labor" class="input-number calc-b" value="0"></div>
+                                    <div class="flex flex-col"><label class="block text-sm font-bold text-center text-gray-600 mb-2">就保</label><input type="number" id="b-emp" class="input-number calc-b" value="0"></div>
+                                    <div class="flex flex-col"><label class="block text-sm font-bold text-center text-gray-600 mb-2">健保(含二代)</label><input type="number" id="b-health" class="input-number calc-b" value="0"></div>
+                                    <div class="flex flex-col"><label class="block text-sm font-bold text-center text-gray-600 mb-2">勞退自提</label><input type="number" id="b-pension" class="input-number calc-b" value="0"></div>
+                                    <div class="flex flex-col"><label class="block text-sm font-bold text-center text-gray-600 mb-2">所得稅預扣</label><input type="number" id="b-tax" class="input-number calc-b" value="0"></div>
+                                    <div class="flex flex-col bg-red-50 p-2 rounded-xl border border-red-200 justify-end ml-2">
+                                        <label class="block text-base text-center font-black text-red-800 mb-1">合計</label>
+                                        <input type="text" id="b-total" class="input-number readonly-field text-red-700 !bg-white font-bold text-lg" readonly value="0">
                                     </div>
                                 </div>
                             </td>
                         </tr>
-                        <!-- (C) 扣本薪項目 -->
                         <tr>
                             <td class="table-cell-border font-black text-center bg-slate-100 text-xl text-slate-500">2</td>
                             <td class="table-cell-border font-bold bg-slate-50 text-lg whitespace-nowrap">(C) 扣本薪項目</td>
-                            <td class="table-cell-border p-6">
-                                <div class="grid grid-cols-7 gap-4 items-end">
-                                    <div class="flex flex-col"><label class="block text-base font-bold text-center text-gray-600 mb-3 whitespace-nowrap">事假</label><input type="number" id="c-leave1" class="input-number calc-c h-14" value="0"></div>
-                                    <div class="flex flex-col"><label class="block text-base font-bold text-center text-gray-600 mb-3 whitespace-nowrap">病假</label><input type="number" id="c-leave2" class="input-number calc-c h-14" value="0"></div>
-                                    <div class="flex flex-col"><label class="block text-base font-bold text-center text-gray-600 mb-3 whitespace-nowrap">生理假</label><input type="number" id="c-leave3" class="input-number calc-c h-14" value="0"></div>
-                                    <div class="flex flex-col"><label class="block text-base font-bold text-center text-gray-600 mb-3 whitespace-nowrap">家庭照顧假</label><input type="number" id="c-leave4" class="input-number calc-c h-14" value="0"></div>
-                                    <div class="flex flex-col"><label class="block text-base font-bold text-center text-gray-600 mb-3 whitespace-nowrap">出勤違規</label><input type="number" id="c-rule" class="input-number calc-c h-14" value="0"></div>
-                                    <div class="flex flex-col"><label class="block text-base font-bold text-center text-gray-600 mb-3 whitespace-nowrap">曠職</label><input type="number" id="c-absent" class="input-number calc-c h-14" value="0"></div>
-                                    <div class="flex flex-col bg-red-50 p-3 rounded-xl border border-red-200 justify-end ml-2">
-                                        <label class="block text-lg text-center font-black text-red-800 mb-2 whitespace-nowrap">合計</label>
-                                        <input type="text" id="c-total" class="input-number readonly-field text-red-700 !bg-white font-bold text-xl h-14" readonly value="0">
+                            <td class="table-cell-border p-4">
+                                <div class="grid grid-cols-7 gap-3 items-end">
+                                    <div class="flex flex-col"><label class="block text-sm font-bold text-center text-gray-600 mb-2">事假</label><input type="number" id="c-leave1" class="input-number calc-c" value="0"></div>
+                                    <div class="flex flex-col"><label class="block text-sm font-bold text-center text-gray-600 mb-2">病假</label><input type="number" id="c-leave2" class="input-number calc-c" value="0"></div>
+                                    <div class="flex flex-col"><label class="block text-sm font-bold text-center text-gray-600 mb-2">生理假</label><input type="number" id="c-leave3" class="input-number calc-c" value="0"></div>
+                                    <div class="flex flex-col"><label class="block text-sm font-bold text-center text-gray-600 mb-2">家庭照顧假</label><input type="number" id="c-leave4" class="input-number calc-c" value="0"></div>
+                                    <div class="flex flex-col"><label class="block text-sm font-bold text-center text-gray-600 mb-2">出勤違規</label><input type="number" id="c-rule" class="input-number calc-c" value="0"></div>
+                                    <div class="flex flex-col"><label class="block text-sm font-bold text-center text-gray-600 mb-2">曠職</label><input type="number" id="c-absent" class="input-number calc-c" value="0"></div>
+                                    <div class="flex flex-col bg-red-50 p-2 rounded-xl border border-red-200 justify-end ml-2">
+                                        <label class="block text-base text-center font-black text-red-800 mb-1">合計</label>
+                                        <input type="text" id="c-total" class="input-number readonly-field text-red-700 !bg-white font-bold text-lg" readonly value="0">
                                     </div>
                                 </div>
                             </td>
                         </tr>
-                        <!-- (D) 津貼/獎金項目 -->
                         <tr>
                             <td class="table-cell-border font-black text-center bg-slate-100 text-xl text-slate-500">3</td>
                             <td class="table-cell-border font-bold bg-slate-50 text-lg whitespace-nowrap">(D) 津貼/獎金項目</td>
-                            <td class="table-cell-border p-6">
-                                <div class="grid grid-cols-7 gap-4 items-end">
-                                    <div class="flex flex-col"><label class="block text-base font-bold text-center text-gray-600 mb-3 whitespace-nowrap">伙食津貼</label><input type="number" id="d-food" class="input-number calc-d h-14" value="0"></div>
-                                    <div class="flex flex-col"><label class="block text-base font-bold text-center text-gray-600 mb-3 whitespace-nowrap">交通/出差津貼</label><input type="number" id="d-traffic" class="input-number calc-d h-14" value="0"></div>
-                                    <div class="flex flex-col"><label class="block text-base font-bold text-center text-gray-600 mb-3 whitespace-nowrap">地域/駐外津貼</label><input type="number" id="d-area" class="input-number calc-d h-14" value="0"></div>
-                                    <div class="flex flex-col"><label class="block text-base font-bold text-center text-gray-600 mb-3 whitespace-nowrap">輪班/夜班津貼</label><input type="number" id="d-shift" class="input-number calc-d h-14" value="0"></div>
-                                    <div class="flex flex-col"><label class="block text-base font-bold text-center text-gray-600 mb-3 whitespace-nowrap">獎金</label><input type="number" id="d-bonus" class="input-number calc-d h-14" value="0"></div>
-                                    <div class="flex flex-col"><label class="block text-base font-bold text-center text-gray-600 mb-3 whitespace-nowrap">分紅</label><input type="number" id="d-profit" class="input-number calc-d h-14" value="0"></div>
-                                    <div class="flex flex-col bg-green-50 p-3 rounded-xl border border-green-200 justify-end ml-2">
-                                        <label class="block text-lg text-center font-black text-green-800 mb-2 whitespace-nowrap">合計</label>
-                                        <input type="text" id="d-total" class="input-number readonly-field text-green-700 !bg-white font-bold text-xl h-14" readonly value="0">
+                            <td class="table-cell-border p-4">
+                                <div class="grid grid-cols-7 gap-3 items-end">
+                                    <div class="flex flex-col"><label class="block text-sm font-bold text-center text-gray-600 mb-2">伙食津貼</label><input type="number" id="d-food" class="input-number calc-d" value="0"></div>
+                                    <div class="flex flex-col"><label class="block text-sm font-bold text-center text-gray-600 mb-2">交通/出差津貼</label><input type="number" id="d-traffic" class="input-number calc-d" value="0"></div>
+                                    <div class="flex flex-col"><label class="block text-sm font-bold text-center text-gray-600 mb-2">地域/駐外津貼</label><input type="number" id="d-area" class="input-number calc-d" value="0"></div>
+                                    <div class="flex flex-col"><label class="block text-sm font-bold text-center text-gray-600 mb-2">輪班/夜班津貼</label><input type="number" id="d-shift" class="input-number calc-d" value="0"></div>
+                                    <div class="flex flex-col"><label class="block text-sm font-bold text-center text-gray-600 mb-2">獎金</label><input type="number" id="d-bonus" class="input-number calc-d" value="0"></div>
+                                    <div class="flex flex-col"><label class="block text-sm font-bold text-center text-gray-600 mb-2">分紅</label><input type="number" id="d-profit" class="input-number calc-d" value="0"></div>
+                                    <div class="flex flex-col bg-green-50 p-2 rounded-xl border border-green-200 justify-end ml-2">
+                                        <label class="block text-base text-center font-black text-green-800 mb-1">合計</label>
+                                        <input type="text" id="d-total" class="input-number readonly-field text-green-700 !bg-white font-bold text-lg" readonly value="0">
                                     </div>
                                 </div>
                             </td>
@@ -283,108 +303,103 @@
             </div>
         </section>
 
-        <section class="mb-10 print-section-mb">
-            <h2 class="text-2xl font-bold text-blue-800 mb-4 border-l-8 border-blue-600 pl-4 no-print">3. 基本計算項目總結</h2>
-            <div class="bg-blue-50/40 p-6 rounded-xl border-2 border-blue-100 shadow-sm print:bg-transparent print:border-gray-200 print:p-4 print-compact-p">
+        <!-- 3. 基本計算項目總結 -->
+        <section class="mb-5 print-section-mb">
+            <h2 class="text-2xl font-bold text-blue-800 mb-3 border-l-8 border-blue-600 pl-4 no-print">3. 基本計算項目總結</h2>
+            <div class="bg-blue-50/40 p-5 rounded-xl border-2 border-blue-100 shadow-sm print:bg-transparent print:border-gray-300 print:p-3 print-compact-p">
                 
-                <!-- 行 1: (A) 與 (B) 絕對防重疊 Grid -->
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center pb-4 border-b-2 border-slate-200 border-dotted print:gap-4 print-compact-p">
-                    <div class="flex items-center gap-4">
-                        <span class="font-bold text-slate-700 text-xl whitespace-nowrap">1. (A) 本薪</span>
-                        <input type="number" id="a-base" class="input-number w-24 border-2 border-blue-400 font-black text-blue-900 !text-center text-xl shadow-sm print:border-none print:bg-transparent print:p-0 print:w-auto print:text-left" value="29500" required>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center pb-2.5 border-b border-slate-200 border-dotted print:gap-2 print-compact-p">
+                    <div class="flex items-center gap-3">
+                        <span class="font-bold text-slate-700 text-lg whitespace-nowrap">1. (A) 本薪</span>
+                        <input type="number" id="a-base" class="input-number w-24 border-2 border-blue-400 font-black text-blue-900 !text-center text-lg shadow-sm print:border-none print:bg-transparent print:p-0 print:w-auto print:text-left" value="29500" required>
                     </div>
                     <div class="flex justify-between items-center">
-                        <span class="font-bold text-slate-700 text-xl whitespace-nowrap">2. (B) 員工自付額總計</span>
-                        <span id="summary-b" class="font-black text-red-600 text-2xl print:text-xl">$0</span>
+                        <span class="font-bold text-slate-700 text-lg whitespace-nowrap">2. (B) 員工自付額總計</span>
+                        <span id="summary-b" class="font-black text-red-600 text-xl print:text-lg">$0</span>
                     </div>
                 </div>
 
-                <!-- 行 2: (C) 與 (D) -->
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center pt-4 pb-4 print:gap-4 print:pt-2">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center pt-2.5 pb-2.5 print:gap-2 print:py-1">
                     <div class="flex justify-between items-center">
-                        <span class="font-bold text-slate-700 text-xl whitespace-nowrap">3. (C) 扣減薪資費用</span>
-                        <span id="summary-c" class="font-black text-red-600 text-2xl print:text-xl">$0</span>
+                        <span class="font-bold text-slate-700 text-lg whitespace-nowrap">3. (C) 扣減薪資費用</span>
+                        <span id="summary-c" class="font-black text-red-600 text-xl print:text-lg">$0</span>
                     </div>
                     <div class="flex justify-between items-center">
-                        <span class="font-bold text-slate-700 text-xl whitespace-nowrap">4. (D) 津貼/獎金總計</span>
-                        <span id="summary-d" class="font-black text-green-600 text-2xl print:text-xl">$0</span>
+                        <span class="font-bold text-slate-700 text-lg whitespace-nowrap">4. (D) 津貼/獎金總計</span>
+                        <span id="summary-d" class="font-black text-green-600 text-xl print:text-lg">$0</span>
                     </div>
                 </div>
                 
-                <!-- 行 3: (E) 與 (F) 雙大方塊並排 -->
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-4 print:mt-2 print:gap-4">
-                    <!-- (E) 實領費用 -->
-                    <div class="flex flex-col justify-center bg-white p-6 rounded-2xl border-2 border-blue-300 shadow-sm print:p-2 print:border-gray-300 print-inline-flex">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-2 print:mt-1 print:gap-3">
+                    <div class="flex flex-col justify-center bg-white p-4 rounded-xl border-2 border-blue-300 shadow-sm print:p-1.5 print:border-gray-300 print-inline-flex">
                         <div class="flex items-baseline print:w-full print:justify-between">
-                            <span class="font-bold text-slate-800 text-2xl print:text-lg mb-2 print-mb-0">5. (E) 實領費用 <span class="no-print">(匯款實際金額)</span></span>
-                            <span class="text-xs text-slate-600 font-bold bg-gray-100 inline-block px-3 py-1 rounded-md w-max mb-4 print-formula-inline">(E) = (A) - (B) - (C) + (D)</span>
+                            <span class="font-bold text-slate-800 text-lg print:text-base print-mb-0">5. (E) 實領費用 <span class="no-print">(匯款金額)</span></span>
+                            <span class="text-xs text-slate-600 font-bold bg-gray-100 inline-block px-2 py-0.5 rounded w-max print-formula-inline">(A)-(B)-(C)+(D)</span>
                         </div>
-                        <div class="w-full text-left mt-2 print:mt-0 print:w-auto">
-                            <span id="summary-e" class="text-4xl font-black text-blue-900 print:text-2xl">$0</span>
+                        <div class="w-full text-left mt-1 print:mt-0 print:w-auto">
+                            <span id="summary-e" class="text-3xl font-black text-blue-900 print:text-xl">$0</span>
                         </div>
                     </div>
 
-                    <!-- (F) 實領薪資 -->
-                    <div class="flex flex-col justify-center bg-white p-6 rounded-2xl border-2 border-slate-300 shadow-sm print:p-2 print:border-gray-300 print-inline-flex">
+                    <div class="flex flex-col justify-center bg-white p-4 rounded-xl border-2 border-slate-300 shadow-sm print:p-1.5 print:border-gray-300 print-inline-flex">
                         <div class="flex items-baseline print:w-full print:justify-between">
-                            <span class="font-bold text-slate-800 text-2xl print:text-lg mb-2 print-mb-0">6. (F) 實領薪資 <span class="no-print">(不含自付額)</span></span>
-                            <span class="text-xs text-slate-600 font-bold bg-gray-100 inline-block px-3 py-1 rounded-md w-max mb-4 print-formula-inline">(F) = (A) - (C)</span>
+                            <span class="font-bold text-slate-800 text-lg print:text-base print-mb-0">6. (F) 實領薪資 <span class="no-print">(不含自付額)</span></span>
+                            <span class="text-xs text-slate-600 font-bold bg-gray-100 inline-block px-2 py-0.5 rounded w-max print-formula-inline">(A)-(C)</span>
                         </div>
-                        <div class="w-full text-left mt-2 print:mt-0 print:w-auto">
-                            <span id="summary-f" class="text-4xl font-black text-slate-800 print:text-2xl">$0</span>
+                        <div class="w-full text-left mt-1 print:mt-0 print:w-auto">
+                            <span id="summary-f" class="text-3xl font-black text-slate-800 print:text-xl">$0</span>
                         </div>
                     </div>
                 </div>
             </div>
         </section>
 
-        <section class="mb-6">
-            <h2 class="text-2xl font-bold text-blue-800 mb-4 border-l-8 border-blue-600 pl-4 no-print">4. 補助款計算 (雇主負擔)</h2>
-            <div class="overflow-x-auto rounded-xl border-2 border-slate-200 shadow-sm bg-white no-print">
+        <!-- 4. 補助款計算 (雇主負擔) 填寫區 -->
+        <section class="mb-4 no-print">
+            <h2 class="text-2xl font-bold text-blue-800 mb-4 border-l-8 border-blue-600 pl-4">4. 補助款計算 (雇主負擔)</h2>
+            <div class="overflow-x-auto rounded-xl border-2 border-slate-200 shadow-sm bg-white">
                 <table class="w-full text-sm min-w-[1000px]">
                     <tbody>
-                        <!-- (G) 私部門 (預設隱藏) -->
                         <tr id="row-g" style="display: none;">
                             <td class="table-cell-border font-black text-center w-12 bg-slate-100 text-xl text-slate-500">1</td>
                             <td class="table-cell-border font-bold bg-slate-50 min-w-[320px] w-[320px] text-lg whitespace-nowrap">
                                 (G) 私部門補助 80%<br>
                                 <span class="text-sm text-gray-500 font-normal inline-block mt-1">(G) = (F) X 80%</span>
                             </td>
-                            <td class="table-cell-border p-6">
+                            <td class="table-cell-border p-4">
                                 <div class="flex items-center justify-between gap-6">
                                     <div class="flex-1">
-                                        <label class="block text-base font-bold text-center text-gray-600 mb-3 whitespace-nowrap">本薪補助 80%</label>
-                                        <div class="text-center text-3xl font-black text-slate-800"><span id="g-base">0</span></div>
+                                        <label class="block text-base font-bold text-center text-gray-600 mb-2">本薪補助 80%</label>
+                                        <div class="text-center text-2xl font-black text-slate-800"><span id="g-base">0</span></div>
                                     </div>
-                                    <div class="min-w-[180px] bg-amber-50 p-4 rounded-xl border-2 border-amber-300 text-center shadow-inner">
-                                        <label class="block text-lg font-black text-amber-900 mb-2 whitespace-nowrap">核定總計</label>
-                                        <div class="text-4xl font-black text-amber-600"><span id="g-total">0</span></div>
+                                    <div class="min-w-[180px] bg-amber-50 p-3 rounded-xl border-2 border-amber-300 text-center shadow-inner">
+                                        <label class="block text-base font-black text-amber-900 mb-1">核定總計</label>
+                                        <div class="text-3xl font-black text-amber-600"><span id="g-total">0</span></div>
                                     </div>
                                 </div>
                             </td>
                         </tr>
                         
-                        <!-- (H) 第三部門 -->
                         <tr id="row-h">
                             <td class="table-cell-border font-black text-center w-12 bg-slate-100 text-xl text-slate-500">2</td>
                             <td class="table-cell-border font-bold bg-slate-50 min-w-[320px] w-[320px] text-lg whitespace-nowrap">
                                 (H) 第三部門補助 100%<br>
                                 <span class="text-sm text-gray-500 font-normal inline-block mt-1">(H) = (F) X 100% + 各項保費</span>
                             </td>
-                            <td class="table-cell-border p-6">
-                                <div class="grid grid-cols-7 gap-3 items-end">
+                            <td class="table-cell-border p-4">
+                                <div class="grid grid-cols-7 gap-2 items-end">
                                     <div class="flex flex-col">
-                                        <label class="block text-sm font-bold text-center text-gray-600 mb-3 whitespace-nowrap">本薪 100%</label>
-                                        <div class="text-center text-2xl font-black text-slate-800 h-14 flex items-center justify-center"><span id="h-base">0</span></div>
+                                        <label class="block text-xs font-bold text-center text-gray-600 mb-2">本薪 100%</label>
+                                        <div class="text-center text-xl font-black text-slate-800 h-12 flex items-center justify-center"><span id="h-base">0</span></div>
                                     </div>
-                                    <div class="flex flex-col"><label class="block text-sm font-bold text-center text-gray-600 mb-3 whitespace-nowrap">勞工保險</label><input type="number" id="h-labor" class="input-number calc-h h-14" value="0"></div>
-                                    <div class="flex flex-col"><label class="block text-sm font-bold text-center text-gray-600 mb-3 whitespace-nowrap">就業保險</label><input type="number" id="h-emp" class="input-number calc-h h-14" value="0"></div>
-                                    <div class="flex flex-col"><label class="block text-sm font-bold text-center text-gray-600 mb-3 whitespace-nowrap">職災保險</label><input type="number" id="h-occup" class="input-number calc-h h-14" value="0"></div>
-                                    <div class="flex flex-col"><label class="block text-sm font-bold text-center text-gray-600 mb-3 whitespace-nowrap">勞退提撥 6%</label><input type="number" id="h-pension" class="input-number calc-h h-14" value="0"></div>
-                                    <div class="flex flex-col"><label class="block text-sm font-bold text-center text-gray-600 mb-3 whitespace-nowrap">健保</label><input type="number" id="h-health" class="input-number calc-h h-14" value="0"></div>
+                                    <div class="flex flex-col"><label class="block text-xs font-bold text-center text-gray-600 mb-2">勞工保險</label><input type="number" id="h-labor" class="input-number calc-h" value="0"></div>
+                                    <div class="flex flex-col"><label class="block text-xs font-bold text-center text-gray-600 mb-2">就業保險</label><input type="number" id="h-emp" class="input-number calc-h" value="0"></div>
+                                    <div class="flex flex-col"><label class="block text-xs font-bold text-center text-gray-600 mb-2">職災保險</label><input type="number" id="h-occup" class="input-number calc-h" value="0"></div>
+                                    <div class="flex flex-col"><label class="block text-xs font-bold text-center text-gray-600 mb-2">勞退提撥 6%</label><input type="number" id="h-pension" class="input-number calc-h" value="0"></div>
+                                    <div class="flex flex-col"><label class="block text-xs font-bold text-center text-gray-600 mb-2">健保</label><input type="number" id="h-health" class="input-number calc-h" value="0"></div>
                                     <div class="flex flex-col bg-amber-50 p-2 rounded-xl border-2 border-amber-300 text-center shadow-inner justify-end ml-2">
-                                        <label class="block text-base font-black text-amber-900 mb-1 whitespace-nowrap">核定總計</label>
-                                        <div class="text-3xl font-black text-amber-600"><span id="h-total">0</span></div>
+                                        <label class="block text-xs font-black text-amber-900 mb-1">核定總計</label>
+                                        <div class="text-2xl font-black text-amber-600"><span id="h-total">0</span></div>
                                     </div>
                                 </div>
                             </td>
@@ -392,26 +407,84 @@
                     </tbody>
                 </table>
             </div>
-            <!-- 強烈紅字提醒 -->
-            <p id="h-note" class="text-base font-bold text-red-600 mt-4 text-right bg-red-50 p-3 rounded-lg border border-red-200 inline-block float-right no-print shadow-sm">
+            <p id="h-note" class="text-sm font-bold text-red-600 mt-2 text-right bg-red-50 p-2.5 rounded-lg border border-red-200 inline-block float-right no-print">
                 ※ 提醒：第三部門請留意，雇主負擔之「其他補貼費用請記得填寫」以確保補助款總合計算正確。
             </p>
             <div class="clear-both"></div>
         </section>
 
-        <div id="print-subsidy-summary" class="hidden print:block mt-6 border-2 border-gray-300 bg-gray-50 p-4 rounded-xl">
+        <!-- 列印專用：申請補助款大卡片 (增加底色並與下方拉開間距) -->
+        <div id="print-subsidy-summary" class="hidden print:block print-subsidy-card shadow-sm">
             <div class="flex justify-between items-center">
-                <div class="text-2xl font-black text-gray-800 flex items-center gap-4">
+                <div class="text-xl font-black text-amber-950 flex items-center gap-2">
                     申請補助款 
-                    <span id="print-subsidy-title" class="text-base font-bold text-gray-600"></span>
+                    <span id="print-subsidy-title" class="text-sm font-bold text-amber-800"></span>
                 </div>
-                <div class="text-4xl font-black text-amber-600" id="print-subsidy-amount">$0</div>
+                <div class="text-3xl font-black text-amber-700 tracking-tight" id="print-subsidy-amount">$0</div>
             </div>
         </div>
 
-        <div class="mt-16 flex justify-center no-print">
-            <button type="submit" id="btn-print" class="flex items-center gap-3 px-12 py-4 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-2xl shadow-xl transition-all transform hover:-translate-y-1 text-2xl">
-                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+        <!-- 列印專用明細 1：(C) 扣減薪資細項 -->
+        <div class="hidden print:block print-detail-box">
+            <div class="font-bold text-xs text-gray-700 mb-1">扣減薪資明細 (扣本薪項目)：</div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>事假</th>
+                        <th>病假</th>
+                        <th>生理假</th>
+                        <th>家庭照顧假</th>
+                        <th>出勤違規</th>
+                        <th>曠職</th>
+                        <th class="text-red-700 font-bold">合計扣額</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td id="p-c-leave1">$0</td>
+                        <td id="p-c-leave2">$0</td>
+                        <td id="p-c-leave3">$0</td>
+                        <td id="p-c-leave4">$0</td>
+                        <td id="p-c-rule">$0</td>
+                        <td id="p-c-absent">$0</td>
+                        <td id="p-c-total" class="text-red-600 font-black">$0</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- 列印專用明細 2：第三部門雇主各項補貼費用明細 (最後項目已改名為「雇主負擔小計」) -->
+        <div id="print-third-detail-box" class="hidden print:block print-detail-box">
+            <div class="font-bold text-xs text-gray-700 mb-1">第三部門雇主負擔保費與補貼明細：</div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>本薪 (100%)</th>
+                        <th>勞工保險</th>
+                        <th>就業保險</th>
+                        <th>職災保險</th>
+                        <th>勞退提撥 6%</th>
+                        <th>健保費</th>
+                        <th class="text-amber-800 font-bold">雇主負擔小計</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td id="p-h-base">$0</td>
+                        <td id="p-h-labor">$0</td>
+                        <td id="p-h-emp">$0</td>
+                        <td id="p-h-occup">$0</td>
+                        <td id="p-h-pension">$0</td>
+                        <td id="p-h-health">$0</td>
+                        <td id="p-h-insurance-subtotal" class="text-amber-700 font-black">$0</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="mt-8 flex justify-center no-print">
+            <button type="submit" id="btn-print" class="flex items-center gap-3 px-10 py-3.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-2xl shadow-xl transition-all transform hover:-translate-y-1 text-xl">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
                 列印 / 匯出精簡版 PDF
             </button>
         </div>
@@ -422,7 +495,6 @@
             const formatMoney = (num) => '$' + Math.round(num).toLocaleString('zh-TW');
             const formatNumber = (num) => Math.round(num).toLocaleString('zh-TW');
 
-            // 強化取值邏輯，防止抓不到元素導致出錯
             const getVal = (id) => {
                 const el = document.getElementById(id);
                 if (!el) return 0;
@@ -451,10 +523,11 @@
 
             const printSubsidyTitle = document.getElementById('print-subsidy-title');
             const printSubsidyAmount = document.getElementById('print-subsidy-amount');
+            const printThirdDetailBox = document.getElementById('print-third-detail-box');
 
             const calculateAll = () => {
                 try {
-                    // 1. 日期計算 (固定 +29 天)
+                    // 1. 請領日期計算
                     if (startDateEl.value) {
                         const start = new Date(startDateEl.value);
                         const end = new Date(start);
@@ -471,17 +544,27 @@
                         workDaysText.textContent = '0';
                     }
 
-                    // 2. 抓取 (A) 本薪，若為空或非數字則為 0
+                    // 2. 本薪
                     const A = getVal('a-base');
 
-                    // 3. 計算 B, C, D 總計
+                    // 3. 計算 B, C, D
                     const B = ['b-labor', 'b-emp', 'b-health', 'b-pension', 'b-tax'].reduce((s, id) => s + getVal(id), 0);
                     if(bTotalEl) bTotalEl.value = formatNumber(B);
                     if(summaryBEl) summaryBEl.textContent = formatMoney(B);
 
-                    const C = ['c-leave1', 'c-leave2', 'c-leave3', 'c-leave4', 'c-rule', 'c-absent'].reduce((s, id) => s + getVal(id), 0);
+                    const C_items = ['c-leave1', 'c-leave2', 'c-leave3', 'c-leave4', 'c-rule', 'c-absent'];
+                    const C = C_items.reduce((s, id) => s + getVal(id), 0);
                     if(cTotalEl) cTotalEl.value = formatNumber(C);
                     if(summaryCEl) summaryCEl.textContent = formatMoney(C);
+
+                    // 扣薪明細數值同步到列印表格
+                    document.getElementById('p-c-leave1').textContent = formatMoney(getVal('c-leave1'));
+                    document.getElementById('p-c-leave2').textContent = formatMoney(getVal('c-leave2'));
+                    document.getElementById('p-c-leave3').textContent = formatMoney(getVal('c-leave3'));
+                    document.getElementById('p-c-leave4').textContent = formatMoney(getVal('c-leave4'));
+                    document.getElementById('p-c-rule').textContent = formatMoney(getVal('c-rule'));
+                    document.getElementById('p-c-absent').textContent = formatMoney(getVal('c-absent'));
+                    document.getElementById('p-c-total').textContent = formatMoney(C);
 
                     const D = ['d-food', 'd-traffic', 'd-area', 'd-shift', 'd-bonus', 'd-profit'].reduce((s, id) => s + getVal(id), 0);
                     if(dTotalEl) dTotalEl.value = formatNumber(D);
@@ -501,44 +584,51 @@
                     const H_additions = ['h-labor', 'h-emp', 'h-occup', 'h-pension', 'h-health'].reduce((s, id) => s + getVal(id), 0);
                     const H_total = H_base + H_additions;
 
-                    // 更新 UI 文字
                     document.getElementById('g-base').textContent = formatNumber(G_base);
                     document.getElementById('g-total').textContent = formatNumber(G_base);
                     document.getElementById('h-base').textContent = formatNumber(H_base);
                     document.getElementById('h-total').textContent = formatNumber(H_total);
 
-                    // 6. 動態顯示與切換列印結果
+                    // 第三部門雇主保費明細同步
+                    document.getElementById('p-h-base').textContent = formatMoney(H_base);
+                    document.getElementById('p-h-labor').textContent = formatMoney(getVal('h-labor'));
+                    document.getElementById('p-h-emp').textContent = formatMoney(getVal('h-emp'));
+                    document.getElementById('p-h-occup').textContent = formatMoney(getVal('h-occup'));
+                    document.getElementById('p-h-pension').textContent = formatMoney(getVal('h-pension'));
+                    document.getElementById('p-h-health').textContent = formatMoney(getVal('h-health'));
+                    document.getElementById('p-h-insurance-subtotal').textContent = formatMoney(H_additions);
+
+                    // 6. 動態切換與列印顯示
                     if (type === 'private') {
                         rowGEl.style.display = 'table-row';
                         rowHEl.style.display = 'none';
                         hNoteEl.style.display = 'none';
                         printSubsidyTitle.textContent = '(私部門補助 80%)';
                         printSubsidyAmount.textContent = formatMoney(G_base);
+                        if (printThirdDetailBox) printThirdDetailBox.style.setProperty('display', 'none', 'important');
                     } else if (type === 'third') {
                         rowGEl.style.display = 'none';
                         rowHEl.style.display = 'table-row';
                         hNoteEl.style.display = 'block';
                         printSubsidyTitle.textContent = '(第三部門補助 100% + 各項保費)';
                         printSubsidyAmount.textContent = formatMoney(H_total);
+                        if (printThirdDetailBox) printThirdDetailBox.style.setProperty('display', 'block', 'important');
                     }
                 } catch (error) {
                     console.error("Calculation Error:", error);
                 }
             };
 
-            // 綁定所有 input 和 select 觸發計算
             const inputs = document.querySelectorAll('input, select');
             inputs.forEach(input => {
                 input.addEventListener('input', calculateAll);
             });
 
-            // 表單提交觸發列印
             document.getElementById('main-form').addEventListener('submit', (e) => {
                 e.preventDefault(); 
                 window.print();     
             });
 
-            // 初始化執行一次計算
             calculateAll(); 
         });
     </script>
