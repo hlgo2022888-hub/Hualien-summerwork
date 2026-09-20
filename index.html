@@ -1,729 +1,636 @@
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>HCC 兩週年紀念 T 恤 - 官方線上預購</title>
-  <!-- 引入 html2canvas 支援一鍵產生明細圖 -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-  <style>
-    :root {
-      --primary-dark: #0f172a;
-      --secondary-dark: #334155;
-      --accent-blue: #2563eb;
-      --success-green: #15803d;
-      --price-red: #e11d48;
-      --bg-color: #f1f5f9;
-      --card-bg: #ffffff;
-      --border-color: #e2e8f0;
-      --border-focus: #0f172a;
-      --text-main: #0f172a;
-      --text-sub: #475569;
-    }
-    
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { background-color: var(--bg-color); margin: 0; padding: 16px 8px; color: var(--text-main); }
-    .main-wrapper { max-width: 520px; margin: 0 auto; }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>薪資印領清冊-補助款計算</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700;900&display=swap');
 
-    /* 表單卡片容器 */
-    .card-box {
-      background: var(--card-bg);
-      border-radius: 18px;
-      padding: 20px 16px;
-      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
-      margin-bottom: 16px;
-      border: 1px solid var(--border-color);
-    }
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: #f3f4f6;
+        }
 
-    /* 頂部形象圖 (只在第一頁顯示) */
-    .banner-wrapper {
-      width: 100%;
-      border-radius: 16px;
-      overflow: hidden;
-      margin-bottom: 16px;
-      border: 1px solid var(--border-color);
-      background: #000;
-      box-shadow: 0 4px 16px rgba(0,0,0,0.06);
-    }
-    .banner-wrapper img { width: 100%; height: auto; display: block; }
+        .input-field {
+            @apply w-full py-3 text-lg border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all;
+            padding-left: 1.25rem !important;
+            min-height: 3.5rem; 
+        }
 
-    /* 標題與文案排版優化 */
-    .shop-title { font-size: 1.4rem; font-weight: 800; text-align: center; margin: 0 0 14px; color: var(--primary-dark); letter-spacing: -0.5px; }
-    .shop-desc {
-      font-size: 0.9rem;
-      color: var(--text-sub);
-      text-align: left;
-      margin-bottom: 22px;
-      line-height: 1.68;
-      white-space: pre-line;
-      background: #f8fafc;
-      padding: 16px;
-      border-radius: 12px;
-      border: 1px solid var(--border-color);
-    }
+        .input-number {
+            @apply w-full py-2 text-xl font-medium border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all bg-white;
+            text-align: center !important; 
+            -moz-appearance: textfield;
+            min-height: 3.5rem;
+        }
+        
+        .input-number::-webkit-outer-spin-button,
+        .input-number::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
 
-    /* 區塊題目標題優化 */
-    .block-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 14px;
-      padding-bottom: 8px;
-      border-bottom: 1.5px solid var(--border-color);
-    }
-    .block-header-title {
-      font-size: 1.05rem;
-      font-weight: 800;
-      color: var(--primary-dark);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .block-tag {
-      width: 6px;
-      height: 18px;
-      background: var(--primary-dark);
-      border-radius: 4px;
-      display: inline-block;
-    }
+        .readonly-field {
+            @apply bg-gray-100 border border-gray-200 text-gray-800 cursor-not-allowed;
+        }
 
-    /* 欄位樣式優化 */
-    .form-group { margin-bottom: 14px; }
-    label { display: block; font-weight: 700; font-size: 0.88rem; margin-bottom: 6px; color: var(--secondary-dark); }
-    .required-star { color: #ef4444; margin-left: 2px; }
-    input[type="text"], input[type="tel"], textarea {
-      width: 100%; padding: 12px 14px; border: 1.5px solid var(--border-color); border-radius: 10px; font-size: 0.95rem; outline: none; transition: 0.2s; background: #f8fafc; color: var(--text-main);
-    }
-    input:focus, textarea:focus { border-color: var(--border-focus); background: #fff; box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.08); }
-    .form-row { display: flex; gap: 10px; }
-    .form-row .form-group { flex: 1; margin-bottom: 0; }
+        th, td {
+            @apply p-4 align-middle; 
+        }
+        
+        .table-cell-border {
+            @apply border border-gray-200;
+        }
 
-    /* 取貨方式切換卡片 */
-    .shipping-tabs { display: flex; gap: 8px; margin-bottom: 12px; }
-    .shipping-tab-btn {
-      flex: 1; border: 1.5px solid var(--border-color); border-radius: 10px; padding: 12px 8px; text-align: center; cursor: pointer; font-size: 0.9rem; font-weight: 700; transition: 0.2s; background: #f8fafc; color: var(--secondary-dark);
-    }
-    .shipping-tab-btn.active { border-color: var(--primary-dark); background: var(--primary-dark); color: #fff; }
-    .pickup-notice { background: #fef3c7; border: 1px solid #fde68a; color: #92400e; padding: 12px 14px; border-radius: 10px; font-size: 0.9rem; font-weight: 700; margin-bottom: 14px; display: none; }
-    .map-link { font-size: 0.82rem; color: var(--accent-blue); text-decoration: none; font-weight: 600; margin-left: 6px; }
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 8mm 10mm; 
+            }
 
-    /* 尺寸表按鈕 */
-    .btn-sizechart {
-      background: #f1f5f9; border: 1px solid #cbd5e1; color: var(--primary-dark); font-size: 0.8rem; font-weight: 700; padding: 5px 10px; border-radius: 8px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; transition: 0.15s;
-    }
-    .btn-sizechart:hover { background: #e2e8f0; }
+            body {
+                background-color: white;
+                margin: 0;
+                padding: 0;
+                color: #000;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
 
-    /* 顏色卡片與色票 */
-    .color-card { border: 1px solid var(--border-color); border-radius: 12px; padding: 12px; margin-bottom: 12px; background: #fafbfc; }
-    .color-card-head { display: flex; align-items: center; justify-content: space-between; font-weight: 800; font-size: 0.95rem; margin-bottom: 8px; color: var(--primary-dark); }
-    .swatch-group { display: flex; align-items: center; gap: 8px; }
-    .swatch-box { width: 18px; height: 18px; border-radius: 4px; display: inline-block; }
-    .swatch-border { border: 1.5px solid #cbd5e1; }
+            .container {
+                box-shadow: none !important;
+                max-width: 100% !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                border: none !important;
+            }
 
-    /* 尺寸標籤與計數器 */
-    .size-chips-wrapper { display: flex; flex-wrap: wrap; gap: 6px; }
-    .size-chip {
-      padding: 6px 12px; border: 1.5px solid var(--border-color); border-radius: 8px; background: #fff; cursor: pointer; font-size: 0.85rem; font-weight: 700; color: var(--secondary-dark); transition: 0.15s;
-    }
-    .size-chip.selected { border-color: var(--primary-dark); background: var(--primary-dark); color: #fff; }
+            .print-grid-2 {
+                display: grid !important;
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+                gap: 0.5rem !important;
+            }
 
-    .size-counter-row { display: none; align-items: center; justify-content: space-between; background: #fff; border: 1px dashed var(--border-color); border-radius: 8px; padding: 8px 12px; margin-top: 8px; }
-    .size-counter-row.active { display: flex; }
-    .counter-group { display: flex; align-items: center; gap: 4px; }
-    .counter-btn { width: 28px; height: 28px; border: 1px solid var(--border-color); background: #f8fafc; border-radius: 6px; cursor: pointer; font-size: 1.1rem; font-weight: bold; display: flex; align-items: center; justify-content: center; user-select: none; }
-    .counter-btn:hover { background: #e2e8f0; }
-    .counter-val { min-width: 26px; text-align: center; font-weight: 800; font-size: 0.95rem; }
+            label.print-label {
+                font-size: 0.8rem !important;
+                font-weight: 500 !important;
+                color: #4b5563 !important; 
+                margin-bottom: 0.15rem !important;
+                white-space: nowrap !important;
+            }
 
-    /* 加購專區 */
-    .addon-card { border: 1.5px solid #fed7aa; background: #fff7ed; border-radius: 12px; padding: 14px; margin-bottom: 14px; }
-    .addon-title { font-weight: 800; font-size: 0.95rem; color: #9a3412; }
-    .addon-price { font-weight: 800; color: var(--price-red); font-size: 0.92rem; }
+            input.print-value, select.print-value {
+                font-size: 1.15rem !important;
+                font-weight: 900 !important;
+                color: #000 !important;
+                border: none !important;
+                background-color: transparent !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                height: auto !important;
+                min-height: auto !important;
+                appearance: none !important;
+                -webkit-appearance: none !important;
+            }
 
-    /* 按鈕共通樣式 */
-    .btn { width: 100%; padding: 14px; border-radius: 12px; font-size: 1rem; font-weight: 800; cursor: pointer; border: none; transition: 0.2s; text-align: center; }
-    .btn-main { background: var(--primary-dark); color: #fff; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15); }
-    .btn-main:active { transform: scale(0.98); }
-    .btn-outline { background: transparent; border: 1.5px solid var(--border-color); color: var(--text-sub); }
-    .btn-save { background: var(--success-green); color: #fff; }
-    
-    /* Instagram 官方漸層按鈕 */
-    .btn-ig {
-      background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
-      color: #fff; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 14px; border-radius: 12px; font-weight: 800; margin-top: 10px; font-size: 0.95rem; box-shadow: 0 4px 14px rgba(220, 39, 67, 0.25);
-    }
-    .btn-ig svg { width: 20px; height: 20px; fill: currentColor; }
-    .btn-group { display: flex; gap: 10px; margin-top: 18px; }
+            .print-no-wrap {
+                white-space: nowrap !important;
+                display: flex !important;
+                align-items: center !important;
+                flex-wrap: nowrap !important;
+            }
 
-    /* 步驟切換 */
-    .step-section { display: none; }
-    .step-section.active { display: block; }
+            .no-print {
+                display: none !important;
+            }
 
-    /* 明細與憑證卡片 */
-    .receipt-card { border: 2px dashed #cbd5e1; border-radius: 14px; padding: 18px; background: #fff; margin-bottom: 16px; }
-    .receipt-row { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 0.92rem; }
-    .receipt-row .k { color: var(--text-sub); }
-    .receipt-row .v { font-weight: 700; text-align: right; max-width: 65%; word-break: break-all; }
-    .receipt-row.total { font-size: 1.25rem; font-weight: 900; color: var(--price-red); border-top: 1.5px dashed var(--border-color); padding-top: 10px; margin-top: 10px; }
+            .print-inline-flex {
+                display: flex !important;
+                flex-direction: row !important;
+                align-items: center !important;
+                gap: 0.5rem !important;
+            }
 
-    /* 付款資訊卡 */
-    .payment-box { background: #eff6ff; border: 1.5px solid #bfdbfe; border-radius: 12px; padding: 14px; margin-top: 14px; }
-    .payment-box h4 { margin: 0 0 6px; color: #1d4ed8; font-size: 0.98rem; }
-    .payment-box p { margin: 4px 0; font-size: 0.9rem; color: #1e40af; }
+            .print-compact-p {
+                padding: 0.35rem 0.5rem !important;
+            }
+            .print-compact-gap {
+                gap: 0.35rem !important;
+            }
+            
+            .print-formula-inline {
+                display: inline-block !important;
+                margin-left: 0.5rem !important;
+                margin-bottom: 0 !important;
+            }
 
-    /* 尺寸表 Modal 彈窗 */
-    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.75); display: none; align-items: center; justify-content: center; z-index: 9999; padding: 12px; backdrop-filter: blur(2px); }
-    .modal-overlay.active { display: flex; }
-    .modal-content { background: #fff; border-radius: 16px; max-width: 480px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 16px; position: relative; }
-    .modal-close { position: absolute; right: 14px; top: 12px; font-size: 1.5rem; font-weight: bold; cursor: pointer; color: #64748b; }
-    .modal-img { width: 100%; height: auto; border-radius: 10px; display: block; margin-top: 8px; }
-  </style>
+            .print-section-mb {
+                margin-bottom: 0.4rem !important;
+            }
+            
+            .print-title-date-grid {
+                 display: grid !important;
+                 grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+                 gap: 0.5rem !important;
+            }
+
+            /* 申請補助款專用列印卡片 */
+            .print-subsidy-card {
+                background-color: #fef3c7 !important; /* 顯眼淡琥珀黃 */
+                border: 2px solid #f59e0b !important;
+                border-radius: 0.6rem !important;
+                padding: 0.6rem 1rem !important;
+                margin-top: 0.4rem !important;
+                margin-bottom: 0.75rem !important; /* 與下方扣減細項拉開間距 */
+            }
+
+            /* 列印版明細專用小表格 */
+            .print-detail-box {
+                background: #f8fafc !important;
+                border: 1px solid #cbd5e1 !important;
+                border-radius: 0.5rem !important;
+                padding: 0.35rem 0.6rem !important;
+                margin-top: 0.4rem !important;
+            }
+            .print-detail-box table {
+                width: 100% !important;
+                border-collapse: collapse !important;
+            }
+            .print-detail-box th {
+                font-size: 0.75rem !important;
+                color: #475569 !important;
+                padding: 0.15rem 0.25rem !important;
+                text-align: center !important;
+                border-bottom: 1px solid #cbd5e1 !important;
+            }
+            .print-detail-box td {
+                font-size: 0.85rem !important;
+                font-weight: 700 !important;
+                padding: 0.2rem 0.25rem !important;
+                text-align: center !important;
+            }
+        }
+    </style>
 </head>
-<body>
+<body class="p-2 md:p-6">
 
-<div class="main-wrapper">
-  
-  <!-- ==================== STEP 1: 表單填寫頁 ==================== -->
-  <div id="step1" class="step-section active">
-    
-    <!-- 頂部宣傳圖 (載入 top1.jpg)[cite: 17, 18] -->
-    <div class="banner-wrapper">
-      <img src="top1.jpg" alt="HCC 2ND ANNIVERSARY" onerror="this.style.display='none'">
-    </div>
-
-    <div class="card-box">
-      <!-- 主標題與副標題文案[cite: 18] -->
-      <h1 class="shop-title">HCC 兩週年紀念 T 恤，正式開放預購 👻</h1>
-      <div class="shop-desc">這次帶來四個顏色：白色、黑色、灰紫色、綠色。把我們的幽靈穿在身上，一起留下兩週年的紀念。
-
-🤍 白色／🖤 黑色／🩶 灰紫色
-同款涼感面料，穿起來硬挺有型，也保有透氣感。
-
-💚 綠色
-延續之前使用的 8.3 盎司重磅面料，厚實、有質感。
-
-預購價｜每件 NT$890
-預購時間｜即日起至 9/25
-預購結束後恢復原價 NT$1,080。
-
-還可以加購 NT$300 兩週年神祕禮包 🎁
-內容先保密，但絕對物超所值。</div>
-
-      <!-- 區塊 1: 訂購人資料 -->
-      <div class="block-header">
-        <div class="block-header-title"><span class="block-tag"></span>1. 訂購人資料</div>
-      </div>
-      <div class="form-group">
-        <label for="name">訂購人真實姓名<span class="required-star">*</span></label>
-        <input type="text" id="name" required placeholder="請填寫收件人真實姓名">
-      </div>
-      <div class="form-group">
-        <label for="phone">聯絡手機號碼<span class="required-star">*</span></label>
-        <input type="tel" id="phone" required placeholder="例如：0912345678">
-      </div>
-      <div class="form-group">
-        <label for="igHandle">IG 帳號名稱<span class="required-star">*</span></label>
-        <input type="text" id="igHandle" required placeholder="例如：@just20240811 或 just20240811">
-      </div>
-
-      <!-- 區塊 2: 取貨方式 -->
-      <div class="block-header" style="margin-top: 20px;">
-        <div class="block-header-title"><span class="block-tag"></span>2. 取貨方式</div>
-      </div>
-      <div class="shipping-tabs">
-        <div class="shipping-tab-btn active" id="tab711" onclick="selectShipping('7-11')">
-          7-11 超商取貨 (+NT$60)
+    <form id="main-form" class="container mx-auto max-w-7xl bg-white p-6 md:p-10 rounded-xl shadow-lg border border-gray-100">
+        
+        <div class="text-center mb-6 border-b-2 pb-3 border-gray-200 print-section-mb">
+            <h1 class="text-3xl md:text-4xl font-black text-gray-800 tracking-wider">薪資印領清冊 <span class="text-blue-700">補助款計算總表</span></h1>
         </div>
-        <div class="shipping-tab-btn" id="tabHualien" onclick="selectShipping('hualien')">
-          花蓮面交 (免運費)
-        </div>
-      </div>
 
-      <div id="storeArea">
-        <div class="form-row">
-          <div class="form-group">
-            <label for="storeNumber">
-              7-11 門市店號 (6碼)<span class="required-star">*</span>
-              <a href="https://emap.pcsc.com.tw/" target="_blank" class="map-link">🔍查詢門市</a>
-            </label>
-            <input type="text" id="storeNumber" placeholder="例如：123456" maxlength="8">
-          </div>
-          <div class="form-group">
-            <label for="storeName">7-11 門市店名<span class="required-star">*</span></label>
-            <input type="text" id="storeName" placeholder="例如：欣欣門市">
-          </div>
-        </div>
-      </div>
+        <!-- 1. 基本資料 -->
+        <section class="mb-6 print-section-mb">
+            <h2 class="text-xl md:text-2xl font-bold text-blue-800 mb-3 border-l-8 border-blue-600 pl-4 print:mb-1">1. 基本資料</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 print-grid-2 bg-slate-50 p-4 rounded-xl border border-slate-200 print:bg-transparent print:border-none print:p-0 print-compact-gap">
+                
+                <div class="flex flex-col">
+                    <label class="text-base font-bold text-gray-700 mb-1 print-label">分類 <span class="text-red-500 no-print">*</span></label>
+                    <select id="org-type" class="input-field cursor-pointer bg-white shadow-sm print-value" required>
+                        <option value="" disabled>請選擇分類</option>
+                        <option value="private">私部門</option>
+                        <option value="third" selected>第三部門</option>
+                    </select>
+                </div>
+                <div class="flex flex-col">
+                    <label class="text-base font-bold text-gray-700 mb-1 print-label">單位名稱 <span class="text-red-500 no-print">*</span></label>
+                    <input type="text" id="org-name" class="input-field shadow-sm print-value" placeholder="請輸入單位名稱" required>
+                </div>
+                
+                <div class="flex flex-col">
+                    <label class="text-base font-bold text-gray-700 mb-1 print-label">學生姓名 <span class="text-red-500 no-print">*</span></label>
+                    <input type="text" id="student-name" class="input-field shadow-sm print-value" placeholder="請輸入姓名" required>
+                </div>
+                <div class="flex flex-col">
+                    <label class="text-base font-bold text-gray-700 mb-1 print-label">身分證字號 <span class="text-red-500 no-print">*</span></label>
+                    <input type="text" id="student-id" class="input-field uppercase shadow-sm print-value" placeholder="請輸入身分證字號" required>
+                </div>
+                
+                <div class="md:col-span-2 print:col-span-2 print-title-date-grid">
+                    <div class="flex flex-col">
+                        <label class="text-base font-bold text-gray-700 mb-1 print-label">職稱 <span class="text-red-500 no-print">*</span></label>
+                        <input type="text" id="job-title" class="input-field shadow-sm print-value" placeholder="請輸入職稱" required>
+                    </div>
+                    <div class="flex flex-col">
+                        <label class="text-base font-bold text-gray-700 mb-1 print-label">薪資撥款日期 <span class="text-red-500 no-print">*</span></label>
+                        <input type="date" id="pay-date" class="input-field shadow-sm px-5 print-value" required>
+                    </div>
+                </div>
 
-      <div id="hualienNotice" class="pickup-notice">
-        📍 花蓮面交：到貨後通知及約地點取件。
-      </div>
-
-      <!-- 區塊 3: 本次訂購顏色及尺寸(每件$890元) -->
-      <div class="block-header" style="margin-top: 20px;">
-        <div class="block-header-title"><span class="block-tag"></span>3. 本次訂購顏色及尺寸(每件$890元)</div>
-        <button type="button" class="btn-sizechart" onclick="openSizeChartModal()">📐 點我看尺寸平量表</button>
-      </div>
-
-      <div id="colorContainer">
-        <!-- 曜石黑 (#000000)[cite: 18] -->
-        <div class="color-card" data-color="曜石黑">
-          <div class="color-card-head">
-            <div class="swatch-group">
-              <span class="swatch-box" style="background: #000000;"></span>
-              <span>曜石黑</span>
+                <div class="flex flex-col md:col-span-2 print:col-span-2">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 print-no-wrap print-compact-gap">
+                        <div class="flex flex-col flex-1">
+                            <label class="text-base font-bold text-gray-700 mb-1 print-label">請領期間 <span class="text-red-500 no-print">*</span></label>
+                            <div class="flex flex-wrap items-center gap-3 print-no-wrap print-compact-gap">
+                                <input type="date" id="start-date" class="input-field w-auto flex-1 shadow-sm cursor-pointer border-blue-300 bg-blue-50/30 px-4 print-value" required>
+                                <span class="font-bold text-gray-600 text-lg print:text-base">至</span>
+                                <input type="date" id="end-date" class="input-field w-auto flex-1 readonly-field text-center print-value" readonly>
+                                <span class="font-bold text-blue-900 text-base ml-2 print:text-black no-print">(上班天數：<span id="work-days-text" class="text-lg">0</span> 天)</span>
+                                <span class="hidden print:inline-block font-bold text-black text-base ml-2">(上班天數：30 天)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
-          </div>
-          <div class="size-chips-wrapper" id="chips-曜石黑"></div>
-          <div id="counters-曜石黑"></div>
-        </div>
+        </section>
 
-        <!-- 純白 (#FFFFFF)[cite: 18] -->
-        <div class="color-card" data-color="純白">
-          <div class="color-card-head">
-            <div class="swatch-group">
-              <span class="swatch-box swatch-border" style="background: #ffffff;"></span>
-              <span>純白</span>
+        <!-- 2. 學生扣減、增加相關項目 (填寫區，列印隱藏) -->
+        <section class="mb-8 no-print">
+            <h2 class="text-2xl font-bold text-blue-800 mb-4 border-l-8 border-blue-600 pl-4">2. 學生扣減、增加相關項目 <span class="text-base text-gray-500">(填寫數字)</span></h2>
+            <div class="overflow-x-auto rounded-xl border-2 border-slate-200 shadow-sm bg-white">
+                <table class="w-full text-sm min-w-[1000px]">
+                    <tbody>
+                        <tr>
+                            <td class="table-cell-border font-black text-center w-12 bg-slate-100 text-xl text-slate-500">1</td>
+                            <td class="table-cell-border font-bold bg-slate-50 w-[200px] text-lg leading-snug whitespace-nowrap">
+                                (B) 學生自付額<br><span class="text-sm text-gray-500 font-normal">基本扣減項目</span>
+                            </td>
+                            <td class="table-cell-border p-4">
+                                <div class="grid grid-cols-6 gap-3 items-end">
+                                    <div class="flex flex-col"><label class="block text-sm font-bold text-center text-gray-600 mb-2">勞保</label><input type="number" id="b-labor" class="input-number calc-b" value="0"></div>
+                                    <div class="flex flex-col"><label class="block text-sm font-bold text-center text-gray-600 mb-2">就保</label><input type="number" id="b-emp" class="input-number calc-b" value="0"></div>
+                                    <div class="flex flex-col"><label class="block text-sm font-bold text-center text-gray-600 mb-2">健保(含二代)</label><input type="number" id="b-health" class="input-number calc-b" value="0"></div>
+                                    <div class="flex flex-col"><label class="block text-sm font-bold text-center text-gray-600 mb-2">勞退自提</label><input type="number" id="b-pension" class="input-number calc-b" value="0"></div>
+                                    <div class="flex flex-col"><label class="block text-sm font-bold text-center text-gray-600 mb-2">所得稅預扣</label><input type="number" id="b-tax" class="input-number calc-b" value="0"></div>
+                                    <div class="flex flex-col bg-red-50 p-2 rounded-xl border border-red-200 justify-end ml-2">
+                                        <label class="block text-base text-center font-black text-red-800 mb-1">合計</label>
+                                        <input type="text" id="b-total" class="input-number readonly-field text-red-700 !bg-white font-bold text-lg" readonly value="0">
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="table-cell-border font-black text-center bg-slate-100 text-xl text-slate-500">2</td>
+                            <td class="table-cell-border font-bold bg-slate-50 text-lg whitespace-nowrap">(C) 扣本薪項目</td>
+                            <td class="table-cell-border p-4">
+                                <div class="grid grid-cols-7 gap-3 items-end">
+                                    <div class="flex flex-col"><label class="block text-sm font-bold text-center text-gray-600 mb-2">事假</label><input type="number" id="c-leave1" class="input-number calc-c" value="0"></div>
+                                    <div class="flex flex-col"><label class="block text-sm font-bold text-center text-gray-600 mb-2">病假</label><input type="number" id="c-leave2" class="input-number calc-c" value="0"></div>
+                                    <div class="flex flex-col"><label class="block text-sm font-bold text-center text-gray-600 mb-2">生理假</label><input type="number" id="c-leave3" class="input-number calc-c" value="0"></div>
+                                    <div class="flex flex-col"><label class="block text-sm font-bold text-center text-gray-600 mb-2">家庭照顧假</label><input type="number" id="c-leave4" class="input-number calc-c" value="0"></div>
+                                    <div class="flex flex-col"><label class="block text-sm font-bold text-center text-gray-600 mb-2">出勤違規</label><input type="number" id="c-rule" class="input-number calc-c" value="0"></div>
+                                    <div class="flex flex-col"><label class="block text-sm font-bold text-center text-gray-600 mb-2">曠職</label><input type="number" id="c-absent" class="input-number calc-c" value="0"></div>
+                                    <div class="flex flex-col bg-red-50 p-2 rounded-xl border border-red-200 justify-end ml-2">
+                                        <label class="block text-base text-center font-black text-red-800 mb-1">合計</label>
+                                        <input type="text" id="c-total" class="input-number readonly-field text-red-700 !bg-white font-bold text-lg" readonly value="0">
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="table-cell-border font-black text-center bg-slate-100 text-xl text-slate-500">3</td>
+                            <td class="table-cell-border font-bold bg-slate-50 text-lg whitespace-nowrap">(D) 津貼/獎金項目</td>
+                            <td class="table-cell-border p-4">
+                                <div class="grid grid-cols-7 gap-3 items-end">
+                                    <div class="flex flex-col"><label class="block text-sm font-bold text-center text-gray-600 mb-2">伙食津貼</label><input type="number" id="d-food" class="input-number calc-d" value="0"></div>
+                                    <div class="flex flex-col"><label class="block text-sm font-bold text-center text-gray-600 mb-2">交通/出差津貼</label><input type="number" id="d-traffic" class="input-number calc-d" value="0"></div>
+                                    <div class="flex flex-col"><label class="block text-sm font-bold text-center text-gray-600 mb-2">地域/駐外津貼</label><input type="number" id="d-area" class="input-number calc-d" value="0"></div>
+                                    <div class="flex flex-col"><label class="block text-sm font-bold text-center text-gray-600 mb-2">輪班/夜班津貼</label><input type="number" id="d-shift" class="input-number calc-d" value="0"></div>
+                                    <div class="flex flex-col"><label class="block text-sm font-bold text-center text-gray-600 mb-2">獎金</label><input type="number" id="d-bonus" class="input-number calc-d" value="0"></div>
+                                    <div class="flex flex-col"><label class="block text-sm font-bold text-center text-gray-600 mb-2">分紅</label><input type="number" id="d-profit" class="input-number calc-d" value="0"></div>
+                                    <div class="flex flex-col bg-green-50 p-2 rounded-xl border border-green-200 justify-end ml-2">
+                                        <label class="block text-base text-center font-black text-green-800 mb-1">合計</label>
+                                        <input type="text" id="d-total" class="input-number readonly-field text-green-700 !bg-white font-bold text-lg" readonly value="0">
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
             </div>
-          </div>
-          <div class="size-chips-wrapper" id="chips-純白"></div>
-          <div id="counters-純白"></div>
-        </div>
+        </section>
 
-        <!-- 藕紫 (#946B82)[cite: 18] -->
-        <div class="color-card" data-color="藕紫">
-          <div class="color-card-head">
-            <div class="swatch-group">
-              <span class="swatch-box" style="background: #946B82;"></span>
-              <span>藕紫</span>
+        <!-- 3. 基本計算項目總結 -->
+        <section class="mb-5 print-section-mb">
+            <h2 class="text-2xl font-bold text-blue-800 mb-3 border-l-8 border-blue-600 pl-4 no-print">3. 基本計算項目總結</h2>
+            <div class="bg-blue-50/40 p-5 rounded-xl border-2 border-blue-100 shadow-sm print:bg-transparent print:border-gray-300 print:p-3 print-compact-p">
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center pb-2.5 border-b border-slate-200 border-dotted print:gap-2 print-compact-p">
+                    <div class="flex items-center gap-3">
+                        <span class="font-bold text-slate-700 text-lg whitespace-nowrap">1. (A) 本薪</span>
+                        <input type="number" id="a-base" class="input-number w-24 border-2 border-blue-400 font-black text-blue-900 !text-center text-lg shadow-sm print:border-none print:bg-transparent print:p-0 print:w-auto print:text-left" value="29500" required>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="font-bold text-slate-700 text-lg whitespace-nowrap">2. (B) 員工自付額總計</span>
+                        <span id="summary-b" class="font-black text-red-600 text-xl print:text-lg">$0</span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center pt-2.5 pb-2.5 print:gap-2 print:py-1">
+                    <div class="flex justify-between items-center">
+                        <span class="font-bold text-slate-700 text-lg whitespace-nowrap">3. (C) 扣減薪資費用</span>
+                        <span id="summary-c" class="font-black text-red-600 text-xl print:text-lg">$0</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="font-bold text-slate-700 text-lg whitespace-nowrap">4. (D) 津貼/獎金總計</span>
+                        <span id="summary-d" class="font-black text-green-600 text-xl print:text-lg">$0</span>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-2 print:mt-1 print:gap-3">
+                    <div class="flex flex-col justify-center bg-white p-4 rounded-xl border-2 border-blue-300 shadow-sm print:p-1.5 print:border-gray-300 print-inline-flex">
+                        <div class="flex items-baseline print:w-full print:justify-between">
+                            <span class="font-bold text-slate-800 text-lg print:text-base print-mb-0">5. (E) 實領費用 <span class="no-print">(匯款金額)</span></span>
+                            <span class="text-xs text-slate-600 font-bold bg-gray-100 inline-block px-2 py-0.5 rounded w-max print-formula-inline">(A)-(B)-(C)+(D)</span>
+                        </div>
+                        <div class="w-full text-left mt-1 print:mt-0 print:w-auto">
+                            <span id="summary-e" class="text-3xl font-black text-blue-900 print:text-xl">$0</span>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col justify-center bg-white p-4 rounded-xl border-2 border-slate-300 shadow-sm print:p-1.5 print:border-gray-300 print-inline-flex">
+                        <div class="flex items-baseline print:w-full print:justify-between">
+                            <span class="font-bold text-slate-800 text-lg print:text-base print-mb-0">6. (F) 實領薪資 <span class="no-print">(不含自付額)</span></span>
+                            <span class="text-xs text-slate-600 font-bold bg-gray-100 inline-block px-2 py-0.5 rounded w-max print-formula-inline">(A)-(C)</span>
+                        </div>
+                        <div class="w-full text-left mt-1 print:mt-0 print:w-auto">
+                            <span id="summary-f" class="text-3xl font-black text-slate-800 print:text-xl">$0</span>
+                        </div>
+                    </div>
+                </div>
             </div>
-          </div>
-          <div class="size-chips-wrapper" id="chips-藕紫"></div>
-          <div id="counters-藕紫"></div>
-        </div>
+        </section>
 
-        <!-- 墨綠(棉質重磅落肩T) (#223B1C)[cite: 18] -->
-        <div class="color-card" data-color="墨綠(棉質重磅落肩T)">
-          <div class="color-card-head">
-            <div class="swatch-group">
-              <span class="swatch-box" style="background: #223B1C;"></span>
-              <span>墨綠(棉質重磅落肩T)</span>
+        <!-- 4. 補助款計算 (雇主負擔) 填寫區 -->
+        <section class="mb-4 no-print">
+            <h2 class="text-2xl font-bold text-blue-800 mb-4 border-l-8 border-blue-600 pl-4">4. 補助款計算 (雇主負擔)</h2>
+            <div class="overflow-x-auto rounded-xl border-2 border-slate-200 shadow-sm bg-white">
+                <table class="w-full text-sm min-w-[1000px]">
+                    <tbody>
+                        <tr id="row-g" style="display: none;">
+                            <td class="table-cell-border font-black text-center w-12 bg-slate-100 text-xl text-slate-500">1</td>
+                            <td class="table-cell-border font-bold bg-slate-50 min-w-[320px] w-[320px] text-lg whitespace-nowrap">
+                                (G) 私部門補助 80%<br>
+                                <span class="text-sm text-gray-500 font-normal inline-block mt-1">(G) = (F) X 80%</span>
+                            </td>
+                            <td class="table-cell-border p-4">
+                                <div class="flex items-center justify-between gap-6">
+                                    <div class="flex-1">
+                                        <label class="block text-base font-bold text-center text-gray-600 mb-2">本薪補助 80%</label>
+                                        <div class="text-center text-2xl font-black text-slate-800"><span id="g-base">0</span></div>
+                                    </div>
+                                    <div class="min-w-[180px] bg-amber-50 p-3 rounded-xl border-2 border-amber-300 text-center shadow-inner">
+                                        <label class="block text-base font-black text-amber-900 mb-1">核定總計</label>
+                                        <div class="text-3xl font-black text-amber-600"><span id="g-total">0</span></div>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        
+                        <tr id="row-h">
+                            <td class="table-cell-border font-black text-center w-12 bg-slate-100 text-xl text-slate-500">2</td>
+                            <td class="table-cell-border font-bold bg-slate-50 min-w-[320px] w-[320px] text-lg whitespace-nowrap">
+                                (H) 第三部門補助 100%<br>
+                                <span class="text-sm text-gray-500 font-normal inline-block mt-1">(H) = (F) X 100% + 各項保費</span>
+                            </td>
+                            <td class="table-cell-border p-4">
+                                <div class="grid grid-cols-7 gap-2 items-end">
+                                    <div class="flex flex-col">
+                                        <label class="block text-xs font-bold text-center text-gray-600 mb-2">本薪 100%</label>
+                                        <div class="text-center text-xl font-black text-slate-800 h-12 flex items-center justify-center"><span id="h-base">0</span></div>
+                                    </div>
+                                    <div class="flex flex-col"><label class="block text-xs font-bold text-center text-gray-600 mb-2">勞工保險</label><input type="number" id="h-labor" class="input-number calc-h" value="0"></div>
+                                    <div class="flex flex-col"><label class="block text-xs font-bold text-center text-gray-600 mb-2">就業保險</label><input type="number" id="h-emp" class="input-number calc-h" value="0"></div>
+                                    <div class="flex flex-col"><label class="block text-xs font-bold text-center text-gray-600 mb-2">職災保險</label><input type="number" id="h-occup" class="input-number calc-h" value="0"></div>
+                                    <div class="flex flex-col"><label class="block text-xs font-bold text-center text-gray-600 mb-2">勞退提撥 6%</label><input type="number" id="h-pension" class="input-number calc-h" value="0"></div>
+                                    <div class="flex flex-col"><label class="block text-xs font-bold text-center text-gray-600 mb-2">健保</label><input type="number" id="h-health" class="input-number calc-h" value="0"></div>
+                                    <div class="flex flex-col bg-amber-50 p-2 rounded-xl border-2 border-amber-300 text-center shadow-inner justify-end ml-2">
+                                        <label class="block text-xs font-black text-amber-900 mb-1">核定總計</label>
+                                        <div class="text-2xl font-black text-amber-600"><span id="h-total">0</span></div>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
             </div>
-          </div>
-          <div class="size-chips-wrapper" id="chips-墨綠(棉質重磅落肩T)"></div>
-          <div id="counters-墨綠(棉質重磅落肩T)"></div>
-        </div>
-      </div>
+            <p id="h-note" class="text-sm font-bold text-red-600 mt-2 text-right bg-red-50 p-2.5 rounded-lg border border-red-200 inline-block float-right no-print">
+                ※ 提醒：第三部門請留意，雇主負擔之「其他補貼費用請記得填寫」以確保補助款總合計算正確。
+            </p>
+            <div class="clear-both"></div>
+        </section>
 
-      <!-- 區塊 4: 加購大禮包與備註[cite: 18] -->
-      <div class="block-header" style="margin-top: 20px;">
-        <div class="block-header-title"><span class="block-tag"></span>4. 加購專區與備註</div>
-      </div>
-      <div class="addon-card">
-        <div style="display: flex; justify-content: space-between; align-items: center;">
-          <div>
-            <div class="addon-title">🎁 加購「兩週年神祕禮包」</div>
-            <div style="font-size: 0.8rem; color: #7c2d12;">內容先保密，但絕對物超所值！</div>
-          </div>
-          <div class="addon-price">+NT$300 / 組</div>
-        </div>
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px;">
-          <span style="font-size: 0.88rem; font-weight: 700; color: #7c2d12;">選擇數量：</span>
-          <div class="counter-group">
-            <div class="counter-btn" onclick="stepAddon(-1)">−</div>
-            <div class="counter-val" id="addonVal">0</div>
-            <div class="counter-btn" onclick="stepAddon(1)">＋</div>
-          </div>
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label for="note">訂單備註 (選填)</label>
-        <textarea id="note" rows="2" placeholder="若有其他特殊需求請填寫在此"></textarea>
-      </div>
-
-      <button type="button" class="btn btn-main" style="margin-top: 10px;" onclick="goToConfirm()">下一步：核對訂單明細</button>
-    </div>
-  </div>
-
-  <!-- ==================== STEP 2: 核對明細頁 ==================== -->
-  <div id="step2" class="step-section">
-    <div class="card-box">
-      <div class="block-header">
-        <div class="block-header-title"><span class="block-tag"></span>請核對訂購明細與金額</div>
-      </div>
-      
-      <div class="receipt-card">
-        <div class="receipt-row"><span class="k">訂購姓名</span><span class="v" id="pv_name">-</span></div>
-        <div class="receipt-row"><span class="k">聯絡手機</span><span class="v" id="pv_phone">-</span></div>
-        <div class="receipt-row"><span class="k">IG 帳號</span><span class="v" id="pv_ig">-</span></div>
-        <div class="receipt-row"><span class="k">取貨方式</span><span class="v" id="pv_shipping">-</span></div>
-        <div class="receipt-row"><span class="k">訂單備註</span><span class="v" id="pv_note">-</span></div>
-        <hr style="border: none; border-top: 1.5px dashed var(--border-color); margin: 10px 0;">
-        <div class="receipt-row"><span class="k">預購衣服明細</span><span class="v" id="pv_items">-</span></div>
-        <div class="receipt-row" id="pv_addonRow" style="display: none;"><span class="k">兩週年神祕禮包</span><span class="v" id="pv_addon">-</span></div>
-        <div class="receipt-row"><span class="k">短T件數總計</span><span class="v" id="pv_tCount">-</span></div>
-        <div class="receipt-row"><span class="k">商品總額</span><span class="v" id="pv_subtotal">-</span></div>
-        <div class="receipt-row"><span class="k">運費金額</span><span class="v" id="pv_fee">-</span></div>
-        <div class="receipt-row total"><span class="k">應付總額</span><span class="v" id="pv_total">-</span></div>
-      </div>
-
-      <div class="btn-group">
-        <button type="button" class="btn btn-outline" onclick="backToEdit()">← 上一頁 (修改內容)</button>
-        <button type="button" class="btn btn-main" id="submitOrderBtn" onclick="submitOrder()">確認送出訂單 ✔</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== STEP 3: 訂單完成與付款 ==================== -->
-  <div id="step3" class="step-section">
-    <div class="card-box">
-      <!-- 供截圖的憑證主體 -->
-      <div id="captureArea" class="receipt-card">
-        <div style="text-align: center; margin-bottom: 14px;">
-          <span style="display: inline-block; background: #dcfce7; color: #15803d; font-size: 0.85rem; font-weight: 800; padding: 4px 14px; border-radius: 999px;">✔ 訂單已成功成立</span>
-          <h2 style="margin: 8px 0 4px; font-size: 1.3rem; color: var(--primary-dark);">購買明細確認單</h2>
-          <small style="color: var(--text-sub);">建議截圖保存，以利後續款項對帳</small>
-        </div>
-
-        <div class="receipt-row"><span class="k">訂單編號</span><span class="v" id="fin_orderId">--</span></div>
-        <div class="receipt-row"><span class="k">訂購時間</span><span class="v" id="fin_time">--</span></div>
-        <div class="receipt-row"><span class="k">訂購姓名</span><span class="v" id="fin_name">--</span></div>
-        <div class="receipt-row"><span class="k">聯絡電話</span><span class="v" id="fin_phone">--</span></div>
-        <div class="receipt-row"><span class="k">IG 帳號</span><span class="v" id="fin_ig">--</span></div>
-        <div class="receipt-row"><span class="k">取貨資訊</span><span class="v" id="fin_shipping">--</span></div>
-        <hr style="border: none; border-top: 1.5px dashed var(--border-color); margin: 10px 0;">
-        <div class="receipt-row"><span class="k">購買明細</span><span class="v" id="fin_items">--</span></div>
-        <div class="receipt-row"><span class="k">加購神祕禮包</span><span class="v" id="fin_addon">無</span></div>
-        <div class="receipt-row total"><span class="k">應匯款總額</span><span class="v" id="fin_total">--</span></div>
-
-        <!-- 付款資訊欄位[cite: 18] -->
-        <div class="payment-box">
-          <h4>▍付款資訊</h4>
-          <p><strong>戶名：</strong>林家宏</p>
-          <p><strong>銀行：</strong>中國信託 (822)</p>
-          <p><strong>分行：</strong>營業部 (0901)</p>
-          <p><strong>帳號：</strong>901560229420</p>
-          <p style="margin-top: 8px; font-weight: 800; color: #dc2626;">※ 建議截圖保存，完成請私訊 IG: Just20240811</p>
-        </div>
-      </div>
-
-      <!-- 功能按鈕 -->
-      <button type="button" class="btn btn-save" id="savePicBtn">📸 儲存訂單明細圖片 (截圖存檔)</button>
-      
-      <!-- Instagram 官方漸層 Logo 連結按鈕[cite: 18] -->
-      <a href="https://instagram.com/Just20240811" target="_blank" class="btn-ig">
-        <svg viewBox="0 0 24 24">
-          <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
-        </svg>
-        私訊 IG: Just20240811 完成對帳
-      </a>
-      <button type="button" class="btn btn-outline" style="margin-top: 10px;" onclick="location.reload()">再填寫一筆</button>
-    </div>
-  </div>
-
-</div>
-
-<!-- 尺寸表 Modal 彈窗 (載入 size1.jpg)[cite: 16, 18] -->
-<div class="modal-overlay" id="sizeChartModal" onclick="closeModalOnBg(event, 'sizeChartModal')">
-  <div class="modal-content">
-    <span class="modal-close" onclick="closeSizeChartModal()">✕</span>
-    <h3 style="margin: 0; font-size: 1.15rem; color: var(--primary-dark);">官方尺寸平量表 (Size Chart)</h3>
-    <img src="size1.jpg" alt="HCC 官方尺寸表" class="modal-img">
-  </div>
-</div>
-
-<script>
-  // 已直接更新為您提供的 Web App 正確網址 (/exec 結尾)
-  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzHJrAvNWawrUUpKuJAZBBOsl5GDbO_rlIsNcsXhP23LpCXmsl0SfRmrdfPP9dom8zf/exec";
-
-  const COLORS = ["曜石黑", "純白", "藕紫", "墨綠(棉質重磅落肩T)"];
-  const SIZES = ["XS", "S", "M", "L", "XL", "2XL", "3XL"];
-  const PRICE_PER_SHIRT = 890;
-  const PRICE_ADDON = 300;
-
-  let currentShipping = "7-11";
-  let addonCount = 0;
-  const quantities = {};
-
-  // 初始化四色與尺寸[cite: 18]
-  function initPickers() {
-    COLORS.forEach(color => {
-      const chipsEl = document.getElementById(`chips-${color}`);
-      const countersEl = document.getElementById(`counters-${color}`);
-      let chipsHtml = '';
-      let countersHtml = '';
-
-      SIZES.forEach(sz => {
-        const key = `${color}__${sz}`;
-        quantities[key] = 0;
-
-        chipsHtml += `<div class="size-chip" id="pill_${key}" onclick="toggleSelect('${color}', '${sz}')">${sz}</div>`;
-        countersHtml += `
-          <div class="size-counter-row" id="cRow_${key}">
-            <span style="font-weight: 700; font-size: 0.88rem; color: var(--primary-dark);">尺寸 ${sz} 數量：</span>
-            <div class="counter-group">
-              <div class="counter-btn" onclick="stepQty('${key}', -1)">−</div>
-              <div class="counter-val" id="val_${key}">1</div>
-              <div class="counter-btn" onclick="stepQty('${key}', 1)">＋</div>
+        <!-- 列印專用：申請補助款大卡片 (增加底色並與下方拉開間距) -->
+        <div id="print-subsidy-summary" class="hidden print:block print-subsidy-card shadow-sm">
+            <div class="flex justify-between items-center">
+                <div class="text-xl font-black text-amber-950 flex items-center gap-2">
+                    申請補助款 
+                    <span id="print-subsidy-title" class="text-sm font-bold text-amber-800"></span>
+                </div>
+                <div class="text-3xl font-black text-amber-700 tracking-tight" id="print-subsidy-amount">$0</div>
             </div>
-          </div>
-        `;
-      });
+        </div>
 
-      chipsEl.innerHTML = chipsHtml;
-      countersEl.innerHTML = countersHtml;
-    });
-  }
+        <!-- 列印專用明細 1：(C) 扣減薪資細項 -->
+        <div class="hidden print:block print-detail-box">
+            <div class="font-bold text-xs text-gray-700 mb-1">扣減薪資明細 (扣本薪項目)：</div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>事假</th>
+                        <th>病假</th>
+                        <th>生理假</th>
+                        <th>家庭照顧假</th>
+                        <th>出勤違規</th>
+                        <th>曠職</th>
+                        <th class="text-red-700 font-bold">合計扣額</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td id="p-c-leave1">$0</td>
+                        <td id="p-c-leave2">$0</td>
+                        <td id="p-c-leave3">$0</td>
+                        <td id="p-c-leave4">$0</td>
+                        <td id="p-c-rule">$0</td>
+                        <td id="p-c-absent">$0</td>
+                        <td id="p-c-total" class="text-red-600 font-black">$0</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
 
-  // 點選尺寸 Chip[cite: 18]
-  function toggleSelect(color, size) {
-    const key = `${color}__${size}`;
-    const pill = document.getElementById(`pill_${key}`);
-    const row = document.getElementById(`cRow_${key}`);
+        <!-- 列印專用明細 2：第三部門雇主各項補貼費用明細 (最後項目已改名為「雇主負擔小計」) -->
+        <div id="print-third-detail-box" class="hidden print:block print-detail-box">
+            <div class="font-bold text-xs text-gray-700 mb-1">第三部門雇主負擔保費與補貼明細：</div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>本薪 (100%)</th>
+                        <th>勞工保險</th>
+                        <th>就業保險</th>
+                        <th>職災保險</th>
+                        <th>勞退提撥 6%</th>
+                        <th>健保費</th>
+                        <th class="text-amber-800 font-bold">雇主負擔小計</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td id="p-h-base">$0</td>
+                        <td id="p-h-labor">$0</td>
+                        <td id="p-h-emp">$0</td>
+                        <td id="p-h-occup">$0</td>
+                        <td id="p-h-pension">$0</td>
+                        <td id="p-h-health">$0</td>
+                        <td id="p-h-insurance-subtotal" class="text-amber-700 font-black">$0</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
 
-    if (quantities[key] > 0) {
-      quantities[key] = 0;
-      pill.classList.remove('selected');
-      row.classList.remove('active');
-    } else {
-      quantities[key] = 1;
-      pill.classList.add('selected');
-      row.classList.add('active');
-      document.getElementById(`val_${key}`).innerText = "1";
-    }
-  }
+        <div class="mt-8 flex justify-center no-print">
+            <button type="submit" id="btn-print" class="flex items-center gap-3 px-10 py-3.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-2xl shadow-xl transition-all transform hover:-translate-y-1 text-xl">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+                列印 / 匯出精簡版 PDF
+            </button>
+        </div>
+    </form>
 
-  // 加減數量[cite: 18]
-  function stepQty(key, delta) {
-    let q = quantities[key] || 0;
-    q += delta;
-    if (q <= 0) {
-      quantities[key] = 0;
-      document.getElementById(`pill_${key}`).classList.remove('selected');
-      document.getElementById(`cRow_${key}`).classList.remove('active');
-    } else {
-      if (q > 30) q = 30;
-      quantities[key] = q;
-      document.getElementById(`val_${key}`).innerText = q;
-    }
-  }
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const formatMoney = (num) => '$' + Math.round(num).toLocaleString('zh-TW');
+            const formatNumber = (num) => Math.round(num).toLocaleString('zh-TW');
 
-  // 神祕禮包數量增減[cite: 18]
-  function stepAddon(delta) {
-    addonCount += delta;
-    if (addonCount < 0) addonCount = 0;
-    if (addonCount > 20) addonCount = 20;
-    document.getElementById('addonVal').innerText = addonCount;
-  }
+            const getVal = (id) => {
+                const el = document.getElementById(id);
+                if (!el) return 0;
+                const val = parseFloat(el.value);
+                return isNaN(val) ? 0 : val;
+            };
 
-  // 取件方式切換[cite: 18]
-  function selectShipping(type) {
-    currentShipping = type;
-    const tab711 = document.getElementById('tab711');
-    const tabHualien = document.getElementById('tabHualien');
-    const storeArea = document.getElementById('storeArea');
-    const hualienNotice = document.getElementById('hualienNotice');
+            const orgTypeEl = document.getElementById('org-type');
+            const startDateEl = document.getElementById('start-date');
+            const endDateEl = document.getElementById('end-date');
+            const workDaysText = document.getElementById('work-days-text');
 
-    if (type === '7-11') {
-      tab711.classList.add('active');
-      tabHualien.classList.remove('active');
-      storeArea.style.display = 'block';
-      hualienNotice.style.display = 'none';
-    } else {
-      tabHualien.classList.add('active');
-      tab711.classList.remove('active');
-      storeArea.style.display = 'none';
-      hualienNotice.style.display = 'block';
-    }
-  }
+            const bTotalEl = document.getElementById('b-total');
+            const cTotalEl = document.getElementById('c-total');
+            const dTotalEl = document.getElementById('d-total');
+            
+            const summaryBEl = document.getElementById('summary-b');
+            const summaryCEl = document.getElementById('summary-c');
+            const summaryDEl = document.getElementById('summary-d');
+            const summaryEEl = document.getElementById('summary-e');
+            const summaryFEl = document.getElementById('summary-f');
 
-  // 取得已選購衣服清單[cite: 18]
-  function getSelectedItems() {
-    const list = [];
-    let totalQty = 0;
-    for (let k in quantities) {
-      const q = quantities[k];
-      if (q > 0) {
-        const [c, s] = k.split('__');
-        list.push(`${c} [${s}] x ${q}`);
-        totalQty += q;
-      }
-    }
-    return { list, totalQty };
-  }
+            const rowGEl = document.getElementById('row-g');
+            const rowHEl = document.getElementById('row-h');
+            const hNoteEl = document.getElementById('h-note');
 
-  // 前往步驟 2：核對明細[cite: 18]
-  function goToConfirm() {
-    const name = document.getElementById('name').value.trim();
-    const phone = document.getElementById('phone').value.trim();
-    const igHandle = document.getElementById('igHandle').value.trim();
-    const note = document.getElementById('note').value.trim();
-    const { list, totalQty } = getSelectedItems();
+            const printSubsidyTitle = document.getElementById('print-subsidy-title');
+            const printSubsidyAmount = document.getElementById('print-subsidy-amount');
+            const printThirdDetailBox = document.getElementById('print-third-detail-box');
 
-    if (!name) return alert('請填寫訂購人真實姓名！');
-    if (!phone) return alert('請填寫聯絡手機號碼！');
-    if (!igHandle) return alert('請填寫 IG 帳號名稱以利核對款項！');
+            const calculateAll = () => {
+                try {
+                    // 1. 請領日期計算
+                    if (startDateEl.value) {
+                        const start = new Date(startDateEl.value);
+                        const end = new Date(start);
+                        end.setDate(start.getDate() + 29); 
 
-    if (currentShipping === '7-11') {
-      const sNum = document.getElementById('storeNumber').value.trim();
-      const sName = document.getElementById('storeName').value.trim();
-      if (!sNum) return alert('請填寫 7-11 門市店號！');
-      if (!sName) return alert('請填寫 7-11 門市店名！');
-    }
+                        const yyyy = end.getFullYear();
+                        const mm = String(end.getMonth() + 1).padStart(2, '0');
+                        const dd = String(end.getDate()).padStart(2, '0');
+                        
+                        endDateEl.value = `${yyyy}-${mm}-${dd}`;
+                        workDaysText.textContent = '30'; 
+                    } else {
+                        endDateEl.value = '';
+                        workDaysText.textContent = '0';
+                    }
 
-    if (totalQty === 0 && addonCount === 0) {
-      return alert('請至少挑選一件短T或加購神祕禮包！');
-    }
+                    // 2. 本薪
+                    const A = getVal('a-base');
 
-    const shirtSub = totalQty * PRICE_PER_SHIRT;
-    const addonSub = addonCount * PRICE_ADDON;
-    const itemSubtotal = shirtSub + addonSub;
-    const shippingFee = (currentShipping === '7-11') ? 60 : 0;
-    const grandTotal = itemSubtotal + shippingFee;
+                    // 3. 計算 B, C, D
+                    const B = ['b-labor', 'b-emp', 'b-health', 'b-pension', 'b-tax'].reduce((s, id) => s + getVal(id), 0);
+                    if(bTotalEl) bTotalEl.value = formatNumber(B);
+                    if(summaryBEl) summaryBEl.textContent = formatMoney(B);
 
-    document.getElementById('pv_name').innerText = name;
-    document.getElementById('pv_phone').innerText = phone;
-    document.getElementById('pv_ig').innerText = igHandle;
-    document.getElementById('pv_note').innerText = note || '無';
+                    const C_items = ['c-leave1', 'c-leave2', 'c-leave3', 'c-leave4', 'c-rule', 'c-absent'];
+                    const C = C_items.reduce((s, id) => s + getVal(id), 0);
+                    if(cTotalEl) cTotalEl.value = formatNumber(C);
+                    if(summaryCEl) summaryCEl.textContent = formatMoney(C);
 
-    if (currentShipping === '7-11') {
-      const sNum = document.getElementById('storeNumber').value.trim();
-      const sName = document.getElementById('storeName').value.trim();
-      document.getElementById('pv_shipping').innerText = `7-11 ${sName} (店號:${sNum})`;
-    } else {
-      document.getElementById('pv_shipping').innerText = '花蓮面交 (到貨後通知及約地點)';
-    }
+                    // 扣薪明細數值同步到列印表格
+                    document.getElementById('p-c-leave1').textContent = formatMoney(getVal('c-leave1'));
+                    document.getElementById('p-c-leave2').textContent = formatMoney(getVal('c-leave2'));
+                    document.getElementById('p-c-leave3').textContent = formatMoney(getVal('c-leave3'));
+                    document.getElementById('p-c-leave4').textContent = formatMoney(getVal('c-leave4'));
+                    document.getElementById('p-c-rule').textContent = formatMoney(getVal('c-rule'));
+                    document.getElementById('p-c-absent').textContent = formatMoney(getVal('c-absent'));
+                    document.getElementById('p-c-total').textContent = formatMoney(C);
 
-    document.getElementById('pv_items').innerHTML = list.length > 0 ? list.join('<br>') : '未選購短T';
-    
-    if (addonCount > 0) {
-      document.getElementById('pv_addonRow').style.display = 'flex';
-      document.getElementById('pv_addon').innerText = `${addonCount} 組 (+NT$${addonSub})`;
-    } else {
-      document.getElementById('pv_addonRow').style.display = 'none';
-    }
+                    const D = ['d-food', 'd-traffic', 'd-area', 'd-shift', 'd-bonus', 'd-profit'].reduce((s, id) => s + getVal(id), 0);
+                    if(dTotalEl) dTotalEl.value = formatNumber(D);
+                    if(summaryDEl) summaryDEl.textContent = formatMoney(D);
 
-    document.getElementById('pv_tCount').innerText = `${totalQty} 件`;
-    document.getElementById('pv_subtotal').innerText = `NT$ ${itemSubtotal.toLocaleString()}`;
-    document.getElementById('pv_fee').innerText = shippingFee > 0 ? `NT$ ${shippingFee}` : '免運費';
-    document.getElementById('pv_total').innerText = `NT$ ${grandTotal.toLocaleString()}`;
+                    // 4. 計算 E 與 F
+                    const E = A - B - C + D;
+                    const F = A - C;
+                    if(summaryEEl) summaryEEl.textContent = formatMoney(E);
+                    if(summaryFEl) summaryFEl.textContent = formatMoney(F);
 
-    switchStep(2);
-  }
+                    // 5. 計算補助款 G 與 H
+                    const type = orgTypeEl.value;
+                    const G_base = F * 0.8;
+                    const H_base = F * 1.0; 
+                    
+                    const H_additions = ['h-labor', 'h-emp', 'h-occup', 'h-pension', 'h-health'].reduce((s, id) => s + getVal(id), 0);
+                    const H_total = H_base + H_additions;
 
-  function backToEdit() {
-    switchStep(1);
-  }
+                    document.getElementById('g-base').textContent = formatNumber(G_base);
+                    document.getElementById('g-total').textContent = formatNumber(G_base);
+                    document.getElementById('h-base').textContent = formatNumber(H_base);
+                    document.getElementById('h-total').textContent = formatNumber(H_total);
 
-  function switchStep(step) {
-    document.querySelectorAll('.step-section').forEach(s => s.classList.remove('active'));
-    document.getElementById(`step${step}`).classList.add('active');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
+                    // 第三部門雇主保費明細同步
+                    document.getElementById('p-h-base').textContent = formatMoney(H_base);
+                    document.getElementById('p-h-labor').textContent = formatMoney(getVal('h-labor'));
+                    document.getElementById('p-h-emp').textContent = formatMoney(getVal('h-emp'));
+                    document.getElementById('p-h-occup').textContent = formatMoney(getVal('h-occup'));
+                    document.getElementById('p-h-pension').textContent = formatMoney(getVal('h-pension'));
+                    document.getElementById('p-h-health').textContent = formatMoney(getVal('h-health'));
+                    document.getElementById('p-h-insurance-subtotal').textContent = formatMoney(H_additions);
 
-  // 正式送出訂單
-  async function submitOrder() {
-    const btn = document.getElementById('submitOrderBtn');
-    btn.disabled = true;
-    btn.innerText = "資料寫入中，請稍候...";
+                    // 6. 動態切換與列印顯示
+                    if (type === 'private') {
+                        rowGEl.style.display = 'table-row';
+                        rowHEl.style.display = 'none';
+                        hNoteEl.style.display = 'none';
+                        printSubsidyTitle.textContent = '(私部門補助 80%)';
+                        printSubsidyAmount.textContent = formatMoney(G_base);
+                        if (printThirdDetailBox) printThirdDetailBox.style.setProperty('display', 'none', 'important');
+                    } else if (type === 'third') {
+                        rowGEl.style.display = 'none';
+                        rowHEl.style.display = 'table-row';
+                        hNoteEl.style.display = 'block';
+                        printSubsidyTitle.textContent = '(第三部門補助 100% + 各項保費)';
+                        printSubsidyAmount.textContent = formatMoney(H_total);
+                        if (printThirdDetailBox) printThirdDetailBox.style.setProperty('display', 'block', 'important');
+                    }
+                } catch (error) {
+                    console.error("Calculation Error:", error);
+                }
+            };
 
-    // 訂單編號：HCC + MMDD + 4碼隨機序號[cite: 18]
-    const now = new Date();
-    const mm = String(now.getMonth() + 1).padStart(2, '0');
-    const dd = String(now.getDate()).padStart(2, '0');
-    const seq = Math.floor(1000 + Math.random() * 9000);
-    const orderId = `HCC${mm}${dd}${seq}`;
-    const timestamp = now.toLocaleString('zh-TW', { hour12: false });
+            const inputs = document.querySelectorAll('input, select');
+            inputs.forEach(input => {
+                input.addEventListener('input', calculateAll);
+            });
 
-    const name = document.getElementById('name').value.trim();
-    const phone = document.getElementById('phone').value.trim();
-    const igHandle = document.getElementById('igHandle').value.trim();
-    const note = document.getElementById('note').value.trim();
-    const { list, totalQty } = getSelectedItems();
+            document.getElementById('main-form').addEventListener('submit', (e) => {
+                e.preventDefault(); 
+                window.print();     
+            });
 
-    let shippingStr = "";
-    let fee = 0;
-    if (currentShipping === '7-11') {
-      const sNum = document.getElementById('storeNumber').value.trim();
-      const sName = document.getElementById('storeName').value.trim();
-      shippingStr = `7-11 ${sName} (店號:${sNum})`;
-      fee = 60;
-    } else {
-      shippingStr = "花蓮面交 (到貨後通知及約地點)";
-      fee = 0;
-    }
-
-    const grandTotal = (totalQty * PRICE_PER_SHIRT) + (addonCount * PRICE_ADDON) + fee;
-
-    // 封裝訂單資料傳送至 Google Apps Script
-    const payload = {
-      orderId: orderId,
-      timestamp: timestamp,
-      name: name,
-      phone: phone,
-      igHandle: igHandle,
-      shipping: shippingStr,
-      items: list.join(' ; ') + (addonCount > 0 ? ` | 神祕禮包 x ${addonCount}` : ''),
-      totalQty: totalQty + addonCount,
-      note: `總金額: NT$${grandTotal} | 備註: ${note || '無'}`
-    };
-
-    try {
-      await fetch(SCRIPT_URL, {
-        method: "POST",
-        mode: "no-cors",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      });
-
-      // 渲染步驟 3 憑證卡片
-      document.getElementById('fin_orderId').innerText = orderId;
-      document.getElementById('fin_time').innerText = timestamp;
-      document.getElementById('fin_name').innerText = name;
-      document.getElementById('fin_phone').innerText = phone;
-      document.getElementById('fin_ig').innerText = igHandle;
-      document.getElementById('fin_shipping').innerText = shippingStr;
-      document.getElementById('fin_items').innerHTML = list.length > 0 ? list.join('<br>') : '未選購短T';
-      document.getElementById('fin_addon').innerText = addonCount > 0 ? `${addonCount} 組` : '無';
-      document.getElementById('fin_total').innerText = `NT$ ${grandTotal.toLocaleString()}`;
-
-      switchStep(3);
-
-    } catch (err) {
-      alert("訂單送出失敗，請檢查網路連線或稍後再試！");
-      btn.disabled = false;
-      btn.innerText = "確認送出訂單 ✔";
-    }
-  }
-
-  // 截圖儲存明細[cite: 18]
-  document.getElementById('savePicBtn').addEventListener('click', () => {
-    const area = document.getElementById('captureArea');
-    html2canvas(area, { scale: 2, useCORS: true }).then(canvas => {
-      const link = document.createElement('a');
-      link.download = `HCC訂單_${document.getElementById('fin_orderId').innerText}.png`;
-      link.href = canvas.toDataURL('image/png');
-      link.click();
-    });
-  });
-
-  // 尺寸表 Modal 控制[cite: 18]
-  function openSizeChartModal() {
-    document.getElementById('sizeChartModal').classList.add('active');
-  }
-  function closeSizeChartModal() {
-    document.getElementById('sizeChartModal').classList.remove('active');
-  }
-  function closeModalOnBg(e, modalId) {
-    if (e.target.id === modalId) {
-      document.getElementById(modalId).classList.remove('active');
-    }
-  }
-
-  window.onload = () => {
-    initPickers();
-  };
-</script>
-
+            calculateAll(); 
+        });
+    </script>
 </body>
 </html>
