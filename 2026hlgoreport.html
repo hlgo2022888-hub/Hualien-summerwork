@@ -1,0 +1,1474 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>115年度花蓮縣購物節｜第1-24期數據分析儀表板</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <!-- Google Fonts: Inter & Noto Sans TC -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Inter"', '"Noto Sans TC"', 'sans-serif'],
+                    },
+                    colors: {
+                        hualien: {
+                            50: '#fdf2f8',
+                            100: '#fce7f3',
+                            500: '#F53B98',
+                            600: '#db2777',
+                            700: '#be185d',
+                            800: '#9d174d',
+                            900: '#831843',
+                        },
+                        ocean: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            500: '#57C1FA',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            900: '#0c4a6e',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans TC', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
+        }
+        /* 自訂捲軸隱藏（行動版頁籤列） */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* 頁籤切換淡入動畫 */
+        .tab-panel {
+            display: none;
+            animation: fadeIn 0.3s ease-out;
+        }
+        .tab-panel.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            height: 300px;
+        }
+        .chart-container-tall {
+            position: relative;
+            width: 100%;
+            height: 360px;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-[#F53B98]/20 selection:text-[#F53B98]">
+
+    <!-- 頁首區塊 -->
+    <header class="bg-gradient-to-r from-[#F53B98] via-[#a77bf3] to-[#57C1FA] text-white shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/20 backdrop-blur-sm border border-white/30 text-white text-xs font-medium mb-2">
+                        <span class="w-2 h-2 rounded-full bg-white animate-pulse"></span>
+                        115年度花蓮縣購物節委託執行案｜第 1–24 期總彙整
+                    </div>
+                    <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white drop-shadow-sm">
+                        花蓮購物節 數據分析報告儀表板
+                    </h1>
+                    <p class="text-white/90 text-sm mt-1">
+                        執行單位：不只是行銷有限公司　｜　報告時間：115年12月　｜　滑鼠移至圖表即可檢視各項目細部數據
+                    </p>
+                </div>
+                <div class="flex flex-wrap gap-2 sm:gap-3">
+                    <div class="bg-slate-900/20 backdrop-blur-md border border-white/25 rounded-xl px-4 py-2.5 text-right shadow-sm">
+                        <div class="text-xs text-white/90">累計消費總額</div>
+                        <div class="text-lg sm:text-xl font-bold tabular-nums text-white">$645,395,586</div>
+                    </div>
+                    <div class="bg-slate-900/20 backdrop-blur-md border border-white/25 rounded-xl px-4 py-2.5 text-right shadow-sm">
+                        <div class="text-xs text-white/90">總登錄筆數</div>
+                        <div class="text-lg sm:text-xl font-bold tabular-nums text-white">129,112 筆</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 頁籤導覽列（依據分析報表摘要五大分類） -->
+    <nav class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex overflow-x-auto no-scrollbar py-2.5 gap-2" role="tablist" aria-label="分析報表摘要分類">
+                <button onclick="switchTab('tab1')" id="btn-tab1" role="tab" aria-selected="true"
+                    class="tab-btn flex-shrink-0 flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 bg-[#F53B98] text-white shadow-sm">
+                    <span class="px-1.5 py-0.5 text-xs rounded-md bg-white/25">01</span>
+                    活動總覽與整體消費
+                </button>
+                <button onclick="switchTab('tab2')" id="btn-tab2" role="tab" aria-selected="false"
+                    class="tab-btn flex-shrink-0 flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 text-slate-600 hover:bg-slate-100">
+                    <span class="px-1.5 py-0.5 text-xs rounded-md bg-slate-200/80 text-slate-600">02</span>
+                    消費者結構與行為
+                </button>
+                <button onclick="switchTab('tab3')" id="btn-tab3" role="tab" aria-selected="false"
+                    class="tab-btn flex-shrink-0 flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 text-slate-600 hover:bg-slate-100">
+                    <span class="px-1.5 py-0.5 text-xs rounded-md bg-slate-200/80 text-slate-600">03</span>
+                    店家效益與產業類別
+                </button>
+                <button onclick="switchTab('tab4')" id="btn-tab4" role="tab" aria-selected="false"
+                    class="tab-btn flex-shrink-0 flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 text-slate-600 hover:bg-slate-100">
+                    <span class="px-1.5 py-0.5 text-xs rounded-md bg-slate-200/80 text-slate-600">04</span>
+                    中獎人特徵與分析
+                </button>
+                <button onclick="switchTab('tab5')" id="btn-tab5" role="tab" aria-selected="false"
+                    class="tab-btn flex-shrink-0 flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 text-slate-600 hover:bg-slate-100">
+                    <span class="px-1.5 py-0.5 text-xs rounded-md bg-slate-200/80 text-slate-600">05</span>
+                    獎項兌換與處置情形
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主內容區 -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <!-- ============================================================== -->
+        <!-- 頁籤 01：一、活動總覽與整體消費數據 -->
+        <!-- ============================================================== -->
+        <section id="tab1" class="tab-panel active space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-slate-200 pb-4">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-[#F53B98]">Section 01</span>
+                    <h2 class="text-2xl font-bold text-slate-900">一、活動總覽與整體消費數據</h2>
+                    <p class="text-sm text-slate-500 mt-1">涵蓋第 1–24 期總消費金額、登錄筆數、區域分布與發票登錄管道統計</p>
+                </div>
+            </div>
+
+            <!-- KPI 數據卡 -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+                <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow">
+                    <div class="text-xs font-medium text-slate-500">消費總額統計</div>
+                    <div class="text-2xl font-extrabold text-[#F53B98] mt-2 tabular-nums">$645,395,586</div>
+                    <div class="text-xs text-slate-400 mt-1">新台幣（元）</div>
+                </div>
+                <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow">
+                    <div class="text-xs font-medium text-slate-500">總登錄筆數</div>
+                    <div class="text-2xl font-extrabold text-slate-900 mt-2 tabular-nums">129,112 <span class="text-sm font-medium text-slate-500">筆</span></div>
+                    <div class="text-xs text-slate-400 mt-1">含第 1–24 期及跨期補登</div>
+                </div>
+                <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow">
+                    <div class="text-xs font-medium text-slate-500">總被登錄店家數</div>
+                    <div class="text-2xl font-extrabold text-[#0284c7] mt-2 tabular-nums">981 <span class="text-sm font-medium text-slate-500">家</span></div>
+                    <div class="text-xs text-slate-400 mt-1">平均每店 132 筆登錄</div>
+                </div>
+                <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow">
+                    <div class="text-xs font-medium text-slate-500">總參加會員數</div>
+                    <div class="text-2xl font-extrabold text-indigo-700 mt-2 tabular-nums">23,426 <span class="text-sm font-medium text-slate-500">人次</span></div>
+                    <div class="text-xs text-slate-400 mt-1">每人平均登錄約 5.5 筆</div>
+                </div>
+                <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow">
+                    <div class="text-xs font-medium text-slate-500">平均單筆消費金額</div>
+                    <div class="text-2xl font-extrabold text-amber-600 mt-2 tabular-nums">$4,999 <span class="text-sm font-medium text-slate-500">元</span></div>
+                    <div class="text-xs text-slate-400 mt-1">總金額 ÷ 總登錄筆數</div>
+                </div>
+            </div>
+
+            <!-- 圖表列 1：北中南區筆數與金額比較 -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- 北中南區登錄筆數 -->
+                <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h3 class="text-base font-bold text-slate-900">北、中、南區登錄筆數分布</h3>
+                            <p class="text-xs text-slate-500">全區總計 129,112 筆（滑鼠懸停檢視鄉鎮範圍與精確佔比）</p>
+                        </div>
+                        <span class="px-2.5 py-1 bg-[#F53B98]/10 text-[#F53B98] rounded-lg text-xs font-semibold">筆數佔比</span>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="chartRegionCount"></canvas>
+                    </div>
+                </div>
+
+                <!-- 北中南區登錄金額 -->
+                <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h3 class="text-base font-bold text-slate-900">北、中、南區消費金額與客單價比較</h3>
+                            <p class="text-xs text-slate-500">全區總計 $645,395,586 元（柱狀：消費總額｜折線：平均客單價）</p>
+                        </div>
+                        <span class="px-2.5 py-1 bg-[#57C1FA]/15 text-[#0284c7] rounded-lg text-xs font-semibold">雙軸分析</span>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="chartRegionAmount"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 圖表列 2：發票登錄管道比例 + 區域詳細彙整表 -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-5 bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm">
+                    <div class="mb-4">
+                        <h3 class="text-base font-bold text-slate-900">發票登錄管道比例分析</h3>
+                        <p class="text-xs text-slate-500">載具綁定為最大宗（44.3%），其次為自行登錄與照片上傳</p>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="chartChannel"></canvas>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-7 bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-base font-bold text-slate-900 mb-1">全區各區域消費指標彙整表</h3>
+                        <p class="text-xs text-slate-500 mb-4">包含各區域涵蓋鄉鎮市、登錄筆數、總消費金額與平均單筆消費金額</p>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm text-left border-collapse">
+                                <thead>
+                                    <tr class="border-b border-slate-200 bg-slate-50 text-slate-600 text-xs">
+                                        <th class="py-3 px-3 rounded-tl-lg font-semibold">區域</th>
+                                        <th class="py-3 px-3 font-semibold">涵蓋鄉鎮市</th>
+                                        <th class="py-3 px-3 text-right font-semibold">登錄筆數</th>
+                                        <th class="py-3 px-3 text-right font-semibold">消費金額 (元)</th>
+                                        <th class="py-3 px-3 text-right rounded-tr-lg font-semibold">平均客單價</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100 tabular-nums">
+                                    <tr class="hover:bg-[#F53B98]/5 transition-colors">
+                                        <td class="py-3 px-3 font-bold text-[#F53B98]">北區</td>
+                                        <td class="py-3 px-3 text-xs text-slate-600">秀林鄉、新城鄉、花蓮市、吉安鄉</td>
+                                        <td class="py-3 px-3 text-right font-medium">92,548 <span class="text-xs text-slate-400">(71.7%)</span></td>
+                                        <td class="py-3 px-3 text-right font-medium">$530,875,896 <span class="text-xs text-slate-400">(82.3%)</span></td>
+                                        <td class="py-3 px-3 text-right font-semibold text-slate-800">$5,736</td>
+                                    </tr>
+                                    <tr class="hover:bg-[#57C1FA]/10 transition-colors">
+                                        <td class="py-3 px-3 font-bold text-[#0284c7]">中區</td>
+                                        <td class="py-3 px-3 text-xs text-slate-600">壽豐鄉、光復鄉、鳳林鎮、萬榮鄉、豐濱鄉</td>
+                                        <td class="py-3 px-3 text-right font-medium">18,579 <span class="text-xs text-slate-400">(14.4%)</span></td>
+                                        <td class="py-3 px-3 text-right font-medium">$33,269,228 <span class="text-xs text-slate-400">(5.2%)</span></td>
+                                        <td class="py-3 px-3 text-right font-semibold text-slate-800">$1,791</td>
+                                    </tr>
+                                    <tr class="hover:bg-amber-50/50 transition-colors">
+                                        <td class="py-3 px-3 font-bold text-amber-700">南區</td>
+                                        <td class="py-3 px-3 text-xs text-slate-600">卓溪鄉、瑞穗鄉、玉里鎮、富里鄉</td>
+                                        <td class="py-3 px-3 text-right font-medium">17,985 <span class="text-xs text-slate-400">(13.9%)</span></td>
+                                        <td class="py-3 px-3 text-right font-medium">$81,250,462 <span class="text-xs text-slate-400">(12.6%)</span></td>
+                                        <td class="py-3 px-3 text-right font-semibold text-slate-800">$4,518</td>
+                                    </tr>
+                                    <tr class="bg-slate-50 font-bold text-slate-900">
+                                        <td class="py-3 px-3 rounded-bl-lg">全區總計</td>
+                                        <td class="py-3 px-3 text-xs text-slate-500">花蓮縣 13 鄉鎮市</td>
+                                        <td class="py-3 px-3 text-right">129,112 (100%)</td>
+                                        <td class="py-3 px-3 text-right">$645,395,586 (100%)</td>
+                                        <td class="py-3 px-3 text-right rounded-br-lg">$4,999</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="mt-4 p-3 rounded-xl bg-amber-50 border border-amber-200/70 text-xs text-amber-900 leading-relaxed">
+                        <strong>備註說明：</strong>（1）最後一期為南區抽獎，仍開放北區及中區登錄，故原始分期表中列為「其他」。（2）三區金額加總確為 $645,395,586 元，上表金額佔比已依實際金額精確換算。
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- 頁籤 02：二、消費者結構與行為分析 -->
+        <!-- ============================================================== -->
+        <section id="tab2" class="tab-panel space-y-6">
+            <div class="border-b border-slate-200 pb-4">
+                <span class="text-xs font-bold uppercase tracking-wider text-[#F53B98]">Section 02</span>
+                <h2 class="text-2xl font-bold text-slate-900">二、消費者結構與行為分析</h2>
+                <p class="text-sm text-slate-500 mt-1">常住花蓮居民與外縣市遊客消費比例、客單價差異，以及花蓮縣內跨鄉鎮市消費流動情形</p>
+            </div>
+
+            <!-- KPI 卡片 -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+                    <div class="text-xs font-medium text-slate-500">花蓮本地消費筆數</div>
+                    <div class="text-2xl font-extrabold text-[#F53B98] mt-2 tabular-nums">97,712 <span class="text-sm font-medium text-slate-500">筆</span></div>
+                    <div class="text-xs text-[#F53B98] font-semibold mt-1">佔總登錄筆數 75.7%（約 76%）</div>
+                </div>
+                <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+                    <div class="text-xs font-medium text-slate-500">外縣市遊客消費筆數</div>
+                    <div class="text-2xl font-extrabold text-[#0284c7] mt-2 tabular-nums">31,400 <span class="text-sm font-medium text-slate-500">筆</span></div>
+                    <div class="text-xs text-[#0284c7] font-semibold mt-1">佔總登錄筆數 24.3%（約 24%）</div>
+                </div>
+                <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+                    <div class="text-xs font-medium text-slate-500">遊客總消費金額</div>
+                    <div class="text-2xl font-extrabold text-amber-600 mt-2 tabular-nums">$187,913,111</div>
+                    <div class="text-xs text-slate-500 mt-1">佔總金額 29.1%｜均消約 $5,984</div>
+                </div>
+                <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+                    <div class="text-xs font-medium text-slate-500">縣內跨鄉鎮市消費（各期累計）</div>
+                    <div class="text-2xl font-extrabold text-indigo-700 mt-2 tabular-nums">13,331 <span class="text-sm font-medium text-slate-500">筆</span></div>
+                    <div class="text-xs text-indigo-600 font-semibold mt-1">佔各期累計 9.9%，活絡跨區經濟</div>
+                </div>
+            </div>
+
+            <!-- 圖表區 -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- 本地 vs 遊客：筆數與金額佔比對比 -->
+                <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm">
+                    <div class="mb-4">
+                        <h3 class="text-base font-bold text-slate-900">常住花蓮 vs. 外縣市遊客（筆數與消費金額佔比）</h3>
+                        <p class="text-xs text-slate-500">遊客筆數佔 24.3%，但貢獻高達 29.1% 消費金額，顯示外縣市客單價顯著較高</p>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="chartLocalVsTourist"></canvas>
+                    </div>
+                </div>
+
+                <!-- 縣內跨鄉鎮市消費流動結構 -->
+                <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm">
+                    <div class="mb-4">
+                        <h3 class="text-base font-bold text-slate-900">花蓮縣內跨鄉鎮市消費流動結構</h3>
+                        <p class="text-xs text-slate-500">依各期消費紀錄累計（總計 135,238 筆）：區分在地消費、縣內跨區與外縣市遊客</p>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="chartCrossFlow"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 行為重點分析與單期高峰 -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="bg-gradient-to-br from-[#F53B98]/10 to-white rounded-2xl p-5 border border-[#F53B98]/30">
+                    <div class="text-xs font-bold text-[#F53B98] mb-1">北區單期參與高峰</div>
+                    <div class="text-xl font-extrabold text-slate-900">第 7 期</div>
+                    <p class="text-xs text-slate-600 mt-2 leading-relaxed">北區於第 7 期迎來參與人數高峰，同期「食（餐飲美食）」類別亦創下單期最高 6,210 筆紀錄。</p>
+                </div>
+                <div class="bg-gradient-to-br from-[#57C1FA]/15 to-white rounded-2xl p-5 border border-[#57C1FA]/40">
+                    <div class="text-xs font-bold text-[#0284c7] mb-1">中區單期參與高峰</div>
+                    <div class="text-xl font-extrabold text-slate-900">第 8 期</div>
+                    <p class="text-xs text-slate-600 mt-2 leading-relaxed">中區於第 8 期達到單期參與峰值，受惠於觀光遊樂與旅宿飯店消費集中效應。</p>
+                </div>
+                <div class="bg-gradient-to-br from-amber-50 to-white rounded-2xl p-5 border border-amber-200/70">
+                    <div class="text-xs font-bold text-amber-700 mb-1">南區單期參與高峰</div>
+                    <div class="text-xl font-extrabold text-slate-900">第 9 期</div>
+                    <p class="text-xs text-slate-600 mt-2 leading-relaxed">南區於第 9 期迎來高峰，以在地居民日常採買與餐飲消費（佔比過半）為主要動能。</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- 頁籤 03：三、店家參與效益與產業類別 -->
+        <!-- ============================================================== -->
+        <section id="tab3" class="tab-panel space-y-6">
+            <div class="border-b border-slate-200 pb-4">
+                <span class="text-xs font-bold uppercase tracking-wider text-[#F53B98]">Section 03</span>
+                <h2 class="text-2xl font-bold text-slate-900">三、店家參與效益與產業類別</h2>
+                <p class="text-sm text-slate-500 mt-1">店家端參與效益、食宿遊購行六大營業類別全區佔比，以及北中南三區產業結構深度比較</p>
+            </div>
+
+            <!-- 店家效益 KPI -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+                    <div class="text-xs font-medium text-slate-500">總參與店家數（被登錄）</div>
+                    <div class="text-2xl font-extrabold text-slate-900 mt-2 tabular-nums">981 <span class="text-sm font-medium text-slate-500">家</span></div>
+                    <div class="text-xs text-slate-400 mt-1">涵蓋全縣 13 鄉鎮市</div>
+                </div>
+                <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+                    <div class="text-xs font-medium text-slate-500">每店平均登錄次數</div>
+                    <div class="text-2xl font-extrabold text-[#F53B98] mt-2 tabular-nums">132 <span class="text-sm font-medium text-slate-500">次</span></div>
+                    <div class="text-xs text-slate-400 mt-1">平均每店創造約 $657,896</div>
+                </div>
+                <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+                    <div class="text-xs font-medium text-slate-500">平均每期登錄金額</div>
+                    <div class="text-2xl font-extrabold text-[#0284c7] mt-2 tabular-nums">$26,891,482</div>
+                    <div class="text-xs text-slate-400 mt-1">共 24 期穩定帶動消費</div>
+                </div>
+                <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+                    <div class="text-xs font-medium text-slate-500">兩大主力類別（購＋食）</div>
+                    <div class="text-2xl font-extrabold text-amber-600 mt-2 tabular-nums">89.7%</div>
+                    <div class="text-xs text-slate-400 mt-1">購 60,176 筆 ＋ 食 55,626 筆</div>
+                </div>
+            </div>
+
+            <!-- 全期營業類別分佈 + 北中南三區產業結構切換圖 -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- 全期營業類別 -->
+                <div class="lg:col-span-5 bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm">
+                    <div class="mb-4">
+                        <h3 class="text-base font-bold text-slate-900">全期營業類別總計分佈</h3>
+                        <p class="text-xs text-slate-500">總計 129,112 筆（食、宿、遊、購、行、其他）</p>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="chartCategoryTotal"></canvas>
+                    </div>
+                </div>
+
+                <!-- 北中南三區對比（可切換筆數／佔比） -->
+                <div class="lg:col-span-7 bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                        <div>
+                            <h3 class="text-base font-bold text-slate-900">北、中、南區營業類別結構對比</h3>
+                            <p class="text-xs text-slate-500">切換「比例 (%)」可清晰看出中區旅宿觀光與南區餐飲特色</p>
+                        </div>
+                        <div class="inline-flex rounded-xl bg-slate-100 p-1 self-start">
+                            <button onclick="updateRegionCategoryMode('percent')" id="btn-cat-percent"
+                                class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-white text-[#F53B98] shadow-sm transition-all">
+                                區域內部佔比 (%)
+                            </button>
+                            <button onclick="updateRegionCategoryMode('count')" id="btn-cat-count"
+                                class="px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition-all">
+                                絕對登錄筆數
+                            </button>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="chartCategoryByRegion"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 三區營業類別詳細數據卡片 -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="font-bold text-[#F53B98]">北區營業特色</span>
+                        <span class="text-xs font-semibold px-2 py-0.5 bg-[#F53B98]/10 text-[#F53B98] rounded-md">92,548 筆 (71.7%)</span>
+                    </div>
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        以「購（48.8%）」與「食（44.2%）」為主力，合計達 93%。單期峰值：「購」達 <strong>6,665 筆（第 19 期）</strong>、「食」達 <strong>6,210 筆（第 7 期）</strong>。
+                    </p>
+                </div>
+                <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="font-bold text-[#0284c7]">中區營業特色</span>
+                        <span class="text-xs font-semibold px-2 py-0.5 bg-[#57C1FA]/15 text-[#0284c7] rounded-md">18,579 筆 (14.4%)</span>
+                    </div>
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        「宿（16.2%，3,008 筆）」與「遊（14.3%，2,651 筆）」合計佔比達 <strong>30.5%</strong>，為全縣旅宿與觀光消費比重最高的區域。
+                    </p>
+                </div>
+                <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="font-bold text-amber-700">南區營業特色</span>
+                        <span class="text-xs font-semibold px-2 py-0.5 bg-amber-50 text-amber-700 rounded-md">17,985 筆 (13.9%)</span>
+                    </div>
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        「食（餐飲美食）」高達 <strong>9,794 筆（54.5%）</strong>，單一類別即佔比過半，顯示南區餐飲消費最為集中，其次為「購（40.4%）」。
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- 頁籤 04：四、中獎人特徵與消費分析 -->
+        <!-- ============================================================== -->
+        <section id="tab4" class="tab-panel space-y-6">
+            <div class="border-b border-slate-200 pb-4">
+                <span class="text-xs font-bold uppercase tracking-wider text-[#F53B98]">Section 04</span>
+                <h2 class="text-2xl font-bold text-slate-900">四、中獎人特徵與消費分析</h2>
+                <p class="text-sm text-slate-500 mt-1">192 位得獎者之性別、年齡、居住地結構，以及北中南三區最常中獎店家排行榜</p>
+            </div>
+
+            <!-- 中獎人 KPI -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+                    <div class="text-xs font-medium text-slate-500">總得獎人數（第 1–24 期）</div>
+                    <div class="text-2xl font-extrabold text-slate-900 mt-2 tabular-nums">192 <span class="text-sm font-medium text-slate-500">人</span></div>
+                    <div class="text-xs text-slate-400 mt-1">花蓮縣民 139 人｜外縣市 53 人</div>
+                </div>
+                <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+                    <div class="text-xs font-medium text-slate-500">中獎人消費總額</div>
+                    <div class="text-2xl font-extrabold text-[#F53B98] mt-2 tabular-nums">$720,108</div>
+                    <div class="text-xs text-slate-400 mt-1">單期最高：第 22 期(北) $167,009</div>
+                </div>
+                <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+                    <div class="text-xs font-medium text-slate-500">中獎人登錄筆數</div>
+                    <div class="text-2xl font-extrabold text-[#0284c7] mt-2 tabular-nums">1,209 <span class="text-sm font-medium text-slate-500">筆</span></div>
+                    <div class="text-xs text-slate-400 mt-1">單期最低消費：第 2 期(中) $3,411</div>
+                </div>
+                <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+                    <div class="text-xs font-medium text-slate-500">平均個人中獎率</div>
+                    <div class="text-2xl font-extrabold text-rose-600 mt-2 tabular-nums">1.70%</div>
+                    <div class="text-xs text-slate-400 mt-1">最高 3.57%(14期中)｜最低 0.29%(4期北)</div>
+                </div>
+            </div>
+
+            <!-- 性別 + 年齡層 + 居住地 -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- 性別比例 -->
+                <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm">
+                    <h3 class="text-base font-bold text-slate-900">得獎者性別比例</h3>
+                    <p class="text-xs text-slate-500 mb-4">女性佔多數（70%），其中南區性別比例較平均</p>
+                    <div class="chart-container">
+                        <canvas id="chartWinnerGender"></canvas>
+                    </div>
+                </div>
+
+                <!-- 年齡層分布 -->
+                <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm">
+                    <h3 class="text-base font-bold text-slate-900">得獎者年齡層分布</h3>
+                    <p class="text-xs text-slate-500 mb-4">30–49 歲青壯年為主力，合計 117 人（佔 60.9%）</p>
+                    <div class="chart-container">
+                        <canvas id="chartWinnerAge"></canvas>
+                    </div>
+                </div>
+
+                <!-- 居住地結構 -->
+                <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm">
+                    <h3 class="text-base font-bold text-slate-900">居住地區域分布（本地 vs. 外縣市）</h3>
+                    <p class="text-xs text-slate-500 mb-4">花蓮本地 72.4%（玉里 30 人居冠）；外縣市以北部 27 人最多</p>
+                    <div class="chart-container">
+                        <canvas id="chartWinnerGeo"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 居住地重點補充 -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="bg-[#F53B98]/5 border border-[#F53B98]/25 rounded-2xl p-4 text-xs text-slate-700 leading-relaxed">
+                    <div class="font-bold text-[#F53B98] text-sm mb-1">花蓮縣民得獎亮點（139 人，佔 72.4%）</div>
+                    前五名鄉鎮（玉里鎮、花蓮市、吉安鄉、瑞穗鄉、鳳林鎮）合計 <strong>107 人（佔全體 55.7%）</strong>。玉里鎮（30 人，15.6%）與花蓮市（26 人，13.5%）分居前二，全縣 13 鄉鎮僅「豐濱鄉」無中獎者。
+                </div>
+                <div class="bg-[#57C1FA]/10 border border-[#57C1FA]/35 rounded-2xl p-4 text-xs text-slate-700 leading-relaxed">
+                    <div class="font-bold text-[#0284c7] text-sm mb-1">外縣市遊客得獎亮點（53 人，佔 27.6%）</div>
+                    北部地區（27 人，佔全體 14.1%）為最大宗，佔外縣市得獎者過半，其中得獎最多縣市為<strong>【新北市】（9 人）</strong>；中、南部遊客合計 21 人，展現跨區觀光效益。
+                </div>
+            </div>
+
+            <!-- 各區域最常中獎店家排行榜（互動切換北/中/南） -->
+            <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-900">各區域重複中獎店家排行榜（中獎 2 次以上）</h3>
+                        <p class="text-xs text-slate-500 mt-0.5" id="storeRankSubtitle">北區共 48 家中獎店家，其中 9 家重複中獎、39 家為單次中獎（81.3%）</p>
+                    </div>
+                    <div class="inline-flex rounded-xl bg-slate-100 p-1 self-start">
+                        <button onclick="switchWinnerStoreRegion('north')" id="btn-store-north"
+                            class="store-region-btn px-4 py-2 text-xs font-semibold rounded-lg bg-[#F53B98] text-white shadow-sm transition-all">
+                            北區 (Top 9)
+                        </button>
+                        <button onclick="switchWinnerStoreRegion('central')" id="btn-store-central"
+                            class="store-region-btn px-4 py-2 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition-all">
+                            中區 (Top 13)
+                        </button>
+                        <button onclick="switchWinnerStoreRegion('south')" id="btn-store-south"
+                            class="store-region-btn px-4 py-2 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition-all">
+                            南區 (Top 12)
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                    <div class="lg:col-span-8">
+                        <div class="chart-container-tall">
+                            <canvas id="chartWinnerStores"></canvas>
+                        </div>
+                    </div>
+                    <div class="lg:col-span-4 space-y-4">
+                        <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/70">
+                            <h4 class="text-xs font-bold text-slate-600 mb-3 text-center">該區中獎店家分散度（重複 vs. 單次）</h4>
+                            <div style="position: relative; height: 190px; width: 100%;">
+                                <canvas id="chartStoreSpread"></canvas>
+                            </div>
+                        </div>
+                        <div id="storeRankInsight" class="bg-[#F53B98]/5 border border-[#F53B98]/25 rounded-2xl p-4 text-xs text-slate-700 leading-relaxed">
+                            <!-- 由 JS 動態填入各區重點分析 -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- 頁籤 05：五、獎項兌換與處置情形 -->
+        <!-- ============================================================== -->
+        <section id="tab5" class="tab-panel space-y-6">
+            <div class="border-b border-slate-200 pb-4">
+                <span class="text-xs font-bold uppercase tracking-wider text-[#F53B98]">Section 05</span>
+                <h2 class="text-2xl font-bold text-slate-900">五、獎項兌換與處置情形</h2>
+                <p class="text-sm text-slate-500 mt-1">第 1–12 期與第 13–24 期獎品發放、兌換率統計，以及逾期未領獎項之加碼抽出處置</p>
+            </div>
+
+            <!-- 兩階段狀態卡片 -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- 1-12期 -->
+                <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <span class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold mb-1">已完成結案</span>
+                            <h3 class="text-lg font-bold text-slate-900">第 1–12 期獎項兌換情形</h3>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-2xl font-extrabold text-emerald-600 tabular-nums">98.8%</div>
+                            <div class="text-xs text-slate-400">整體總兌換率</div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-3 mb-5">
+                        <div class="bg-slate-50 rounded-xl p-3 text-center">
+                            <div class="text-xs text-slate-500">總獎品數量</div>
+                            <div class="text-xl font-bold text-slate-900 mt-1 tabular-nums">84 件</div>
+                        </div>
+                        <div class="bg-emerald-50 rounded-xl p-3 text-center">
+                            <div class="text-xs text-emerald-700">已成功兌換</div>
+                            <div class="text-xl font-bold text-emerald-700 mt-1 tabular-nums">83 件</div>
+                        </div>
+                        <div class="bg-amber-50 rounded-xl p-3 text-center">
+                            <div class="text-xs text-amber-700">逾期未領(繳回)</div>
+                            <div class="text-xl font-bold text-amber-700 mt-1 tabular-nums">1 件</div>
+                        </div>
+                    </div>
+
+                    <div style="position: relative; height: 220px; width: 100%;">
+                        <canvas id="chartRedemption1"></canvas>
+                    </div>
+                </div>
+
+                <!-- 13-24期與規模對比 -->
+                <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <div>
+                                <span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-xs font-bold mb-1">資料待更新</span>
+                                <h3 class="text-lg font-bold text-slate-900">第 13–24 期獎項兌換情形</h3>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-2xl font-extrabold text-slate-400 tabular-nums">待更新</div>
+                                <div class="text-xs text-slate-400">兌換作業統計中</div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-3 mb-5">
+                            <div class="bg-sky-50 rounded-xl p-3 text-center">
+                                <div class="text-xs text-sky-700">總獎品數量</div>
+                                <div class="text-xl font-bold text-sky-800 mt-1 tabular-nums">108 件</div>
+                            </div>
+                            <div class="bg-slate-50 rounded-xl p-3 text-center">
+                                <div class="text-xs text-slate-500">已成功兌換</div>
+                                <div class="text-xl font-bold text-slate-400 mt-1">待更新</div>
+                            </div>
+                            <div class="bg-slate-50 rounded-xl p-3 text-center">
+                                <div class="text-xs text-slate-500">逾期未領(繳回)</div>
+                                <div class="text-xl font-bold text-slate-400 mt-1">待更新</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="position: relative; height: 220px; width: 100%;">
+                        <canvas id="chartPrizeScale"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 逾期未領獎項處置說明 -->
+            <div class="bg-gradient-to-r from-[#F53B98] via-[#a77bf3] to-[#57C1FA] rounded-2xl p-6 text-white shadow-md">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div class="space-y-1.5">
+                        <div class="inline-flex items-center gap-2 text-xs font-semibold text-white/95 bg-white/15 px-3 py-1 rounded-full">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            逾期未領獎項之加碼抽出處置機制
+                        </div>
+                        <h3 class="text-lg font-bold">第 1–12 期繳回獎項已全數透過「全期加碼抽」完成發放</h3>
+                        <p class="text-sm text-white/90 leading-relaxed">
+                            第 1–12 期共計 84 件獎品中，83 件於期限內成功兌換（兌換率 98.8%），僅 1 件逾期未領並依規定繳回。該繳回獎項已納入第一波<strong>「全期加碼抽」</strong>活動中重新抽出，並順利完成兌獎，確保活動資源 100% 回饋參與民眾。
+                        </p>
+                    </div>
+                    <div class="flex-shrink-0 bg-slate-900/20 backdrop-blur-sm border border-white/25 rounded-xl px-5 py-3 text-center">
+                        <div class="text-xs text-white/90">全期總獎項規模</div>
+                        <div class="text-2xl font-extrabold tabular-nums mt-0.5">192 件</div>
+                        <div class="text-xs text-white/85">前期 84 件 ＋ 後期 108 件</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 頁尾 -->
+    <footer class="border-t border-slate-200 bg-white mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2">
+            <div>資料來源：《115年度花蓮購物節委託執行案》第 1–24 期總彙整報告（不只是行銷有限公司，115年12月）</div>
+            <div>互動式數據儀表板｜支援電腦、平板與行動裝置檢視</div>
+        </div>
+    </footer>
+
+    <!-- 圖表與互動邏輯 -->
+    <script>
+        // =====================================================================
+        // 全域 Chart.js 預設樣式設定
+        // =====================================================================
+        Chart.defaults.font.family = "'Inter', 'Noto Sans TC', sans-serif";
+        Chart.defaults.color = '#475569';
+        Chart.defaults.plugins.tooltip.backgroundColor = 'rgba(15, 23, 42, 0.94)';
+        Chart.defaults.plugins.tooltip.titleColor = '#f8fafc';
+        Chart.defaults.plugins.tooltip.bodyColor = '#e2e8f0';
+        Chart.defaults.plugins.tooltip.padding = 12;
+        Chart.defaults.plugins.tooltip.cornerRadius = 10;
+        Chart.defaults.plugins.tooltip.displayColors = true;
+        Chart.defaults.plugins.tooltip.boxPadding = 6;
+
+        // 數字格式化工具
+        const fmtNum = (n) => Number(n).toLocaleString('zh-TW');
+        const fmtMoney = (n) => '$' + Number(n).toLocaleString('zh-TW') + ' 元';
+
+        // 儲存已建立的圖表實例，避免重複建立並支援切換頁籤時 resize
+        const chartInstances = {};
+        const initializedTabs = new Set();
+
+        // =====================================================================
+        // 頁籤切換控制
+        // =====================================================================
+        function switchTab(tabId) {
+            // 隱藏所有面板，顯示目標面板
+            document.querySelectorAll('.tab-panel').forEach(panel => {
+                panel.classList.remove('active');
+            });
+            document.getElementById(tabId).classList.add('active');
+
+            // 更新按鈕樣式
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('bg-[#F53B98]', 'text-white', 'shadow-sm');
+                btn.classList.add('text-slate-600', 'hover:bg-slate-100');
+                btn.setAttribute('aria-selected', 'false');
+                const badge = btn.querySelector('span');
+                if (badge) {
+                    badge.classList.remove('bg-white/25');
+                    badge.classList.add('bg-slate-200/80', 'text-slate-600');
+                }
+            });
+
+            const activeBtn = document.getElementById('btn-' + tabId);
+            activeBtn.classList.remove('text-slate-600', 'hover:bg-slate-100');
+            activeBtn.classList.add('bg-[#F53B98]', 'text-white', 'shadow-sm');
+            activeBtn.setAttribute('aria-selected', 'true');
+            const activeBadge = activeBtn.querySelector('span');
+            if (activeBadge) {
+                activeBadge.classList.remove('bg-slate-200/80', 'text-slate-600');
+                activeBadge.classList.add('bg-white/25');
+            }
+
+            // 延遲初始化或重新調整圖表尺寸，確保 Canvas 繪製完美
+            if (!initializedTabs.has(tabId)) {
+                initTabCharts(tabId);
+                initializedTabs.add(tabId);
+            } else {
+                Object.values(chartInstances).forEach(ch => {
+                    if (ch && typeof ch.resize === 'function') ch.resize();
+                });
+            }
+        }
+
+        // =====================================================================
+        // 各頁籤圖表初始化函式
+        // =====================================================================
+        function initTabCharts(tabId) {
+            try {
+                if (tabId === 'tab1') initTab1Charts();
+                if (tabId === 'tab2') initTab2Charts();
+                if (tabId === 'tab3') initTab3Charts();
+                if (tabId === 'tab4') initTab4Charts();
+                if (tabId === 'tab5') initTab5Charts();
+            } catch (err) {
+                console.error('初始化圖表時發生錯誤:', err);
+            }
+        }
+
+        // ---------------------------------------------------------------------
+        // 頁籤 01 圖表：活動總覽與整體消費
+        // ---------------------------------------------------------------------
+        function initTab1Charts() {
+            // 1. 北中南區登錄筆數環形圖
+            const regionTowns = [
+                '秀林鄉、新城鄉、花蓮市、吉安鄉',
+                '壽豐鄉、光復鄉、鳳林鎮、萬榮鄉、豐濱鄉',
+                '卓溪鄉、瑞穗鄉、玉里鎮、富里鄉'
+            ];
+            chartInstances.regionCount = new Chart(document.getElementById('chartRegionCount'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['北區', '中區', '南區'],
+                    datasets: [{
+                        data: [92548, 18579, 17985],
+                        backgroundColor: ['#F53B98', '#57C1FA', '#f59e0b'],
+                        borderColor: '#ffffff',
+                        borderWidth: 3,
+                        hoverOffset: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '62%',
+                    plugins: {
+                        legend: { position: 'bottom', labels: { padding: 18, usePointStyle: true } },
+                        tooltip: {
+                            callbacks: {
+                                label: (ctx) => {
+                                    const val = ctx.raw;
+                                    const pct = ((val / 129112) * 100).toFixed(1);
+                                    return ` ${ctx.label}：${fmtNum(val)} 筆 (${pct}%)`;
+                                },
+                                afterLabel: (ctx) => ` 涵蓋鄉鎮：${regionTowns[ctx.dataIndex]}`
+                            }
+                        }
+                    }
+                }
+            });
+
+            // 2. 北中南區消費金額與平均客單價（雙軸混合圖）
+            chartInstances.regionAmount = new Chart(document.getElementById('chartRegionAmount'), {
+                type: 'bar',
+                data: {
+                    labels: ['北區', '中區', '南區'],
+                    datasets: [
+                        {
+                            type: 'bar',
+                            label: '消費總金額 (元)',
+                            data: [530875896, 33269228, 81250462],
+                            backgroundColor: ['rgba(245, 59, 152, 0.85)', 'rgba(87, 193, 250, 0.9)', 'rgba(245, 158, 11, 0.85)'],
+                            borderRadius: 8,
+                            yAxisID: 'y',
+                            barPercentage: 0.55
+                        },
+                        {
+                            type: 'line',
+                            label: '平均單筆消費 (元)',
+                            data: [5736, 1791, 4518],
+                            borderColor: '#7c3aed',
+                            backgroundColor: '#7c3aed',
+                            borderWidth: 2.5,
+                            pointRadius: 5,
+                            pointHoverRadius: 7,
+                            tension: 0.2,
+                            yAxisID: 'y1'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    scales: {
+                        y: {
+                            type: 'linear',
+                            position: 'left',
+                            grid: { color: '#f1f5f9' },
+                            ticks: {
+                                callback: (v) => (v / 100000000).toFixed(1) + ' 億'
+                            }
+                        },
+                        y1: {
+                            type: 'linear',
+                            position: 'right',
+                            grid: { drawOnChartArea: false },
+                            ticks: {
+                                callback: (v) => '$' + fmtNum(v)
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: { position: 'bottom', labels: { usePointStyle: true } },
+                        tooltip: {
+                            callbacks: {
+                                label: (ctx) => {
+                                    if (ctx.datasetIndex === 0) {
+                                        const pct = ((ctx.raw / 645395586) * 100).toFixed(1);
+                                        return ` 消費總額：${fmtMoney(ctx.raw)} (${pct}%)`;
+                                    }
+                                    return ` 平均客單價：${fmtMoney(ctx.raw)}`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // 3. 發票登錄管道比例
+            chartInstances.channel = new Chart(document.getElementById('chartChannel'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['載具綁定', '自行登錄', '照片上傳'],
+                    datasets: [{
+                        data: [57212, 42367, 29533],
+                        backgroundColor: ['#F53B98', '#57C1FA', '#8b5cf6'],
+                        borderColor: '#ffffff',
+                        borderWidth: 3,
+                        hoverOffset: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '60%',
+                    plugins: {
+                        legend: { position: 'bottom', labels: { padding: 16, usePointStyle: true } },
+                        tooltip: {
+                            callbacks: {
+                                label: (ctx) => {
+                                    const pct = ((ctx.raw / 129112) * 100).toFixed(1);
+                                    return ` ${ctx.label}：${fmtNum(ctx.raw)} 筆 (${pct}%)`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // ---------------------------------------------------------------------
+        // 頁籤 02 圖表：消費者結構與行為
+        // ---------------------------------------------------------------------
+        function initTab2Charts() {
+            // 1. 本地 vs 遊客（筆數佔比 vs 金額佔比）
+            chartInstances.localVsTourist = new Chart(document.getElementById('chartLocalVsTourist'), {
+                type: 'bar',
+                data: {
+                    labels: ['登錄筆數佔比 (%)', '消費金額佔比 (%)'],
+                    datasets: [
+                        {
+                            label: '花蓮本地（常住）',
+                            data: [75.7, 70.9],
+                            backgroundColor: '#F53B98',
+                            borderRadius: 6
+                        },
+                        {
+                            label: '外縣市遊客',
+                            data: [24.3, 29.1],
+                            backgroundColor: '#57C1FA',
+                            borderRadius: 6
+                        }
+                    ]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: { stacked: true, max: 100, ticks: { callback: v => v + '%' }, grid: { color: '#f1f5f9' } },
+                        y: { stacked: true, grid: { display: false } }
+                    },
+                    plugins: {
+                        legend: { position: 'bottom', labels: { usePointStyle: true } },
+                        tooltip: {
+                            callbacks: {
+                                label: (ctx) => {
+                                    const isCount = ctx.dataIndex === 0;
+                                    const isLocal = ctx.datasetIndex === 0;
+                                    if (isCount) {
+                                        const raw = isLocal ? '97,712 筆' : '31,400 筆';
+                                        return ` ${ctx.dataset.label}：${ctx.raw}% (${raw})`;
+                                    } else {
+                                        const raw = isLocal ? '$457,482,475 元 (均消 $4,682)' : '$187,913,111 元 (均消 $5,984)';
+                                        return ` ${ctx.dataset.label}：${ctx.raw}% (${raw})`;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // 2. 花蓮縣內跨鄉鎮市消費流動結構（各期累計 135,238 筆）
+            chartInstances.crossFlow = new Chart(document.getElementById('chartCrossFlow'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['該區居民（在地消費）', '外縣市遊客', '縣內跨區（跨鄉鎮消費）'],
+                    datasets: [{
+                        data: [89747, 32160, 13331],
+                        backgroundColor: ['#F53B98', '#57C1FA', '#8b5cf6'],
+                        borderColor: '#ffffff',
+                        borderWidth: 3,
+                        hoverOffset: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '58%',
+                    plugins: {
+                        legend: { position: 'bottom', labels: { padding: 14, usePointStyle: true } },
+                        tooltip: {
+                            callbacks: {
+                                label: (ctx) => {
+                                    const total = 135238;
+                                    const pct = ((ctx.raw / total) * 100).toFixed(1);
+                                    return ` ${ctx.label}：${fmtNum(ctx.raw)} 筆 (${pct}%)`;
+                                },
+                                afterLabel: (ctx) => {
+                                    const notes = [
+                                        ' 居住於消費所在地鄉鎮之紀錄加總',
+                                        ' 外縣市旅客來花蓮消費紀錄加總',
+                                        ' 花蓮縣民跨鄉鎮市消費紀錄加總'
+                                    ];
+                                    return notes[ctx.dataIndex];
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // ---------------------------------------------------------------------
+        // 頁籤 03 圖表：店家效益與產業類別
+        // ---------------------------------------------------------------------
+        const regionCategoryRaw = {
+            labels: ['北區 (92,548筆)', '中區 (18,579筆)', '南區 (17,985筆)'],
+            totals: [92548, 18579, 17985],
+            categories: [
+                { name: '購（百貨零售）', color: '#F53B98', counts: [45173, 7742, 7261] },
+                { name: '食（餐飲美食）', color: '#f59e0b', counts: [40865, 4967, 9794] },
+                { name: '宿（旅宿飯店）', color: '#57C1FA', counts: [3641, 3008, 497] },
+                { name: '遊（觀光遊樂）', color: '#8b5cf6', counts: [416, 2651, 377] },
+                { name: '其他（生活服務）', color: '#94a3b8', counts: [2337, 167, 51] },
+                { name: '行（交通運輸）', color: '#10b981', counts: [116, 44, 5] }
+            ]
+        };
+
+        let currentCatMode = 'percent';
+
+        function initTab3Charts() {
+            // 1. 全期營業類別總計
+            chartInstances.categoryTotal = new Chart(document.getElementById('chartCategoryTotal'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['購（百貨零售）', '食（餐飲美食）', '宿（旅宿飯店）', '遊（觀光遊樂）', '其他（生活服務）', '行（交通運輸）'],
+                    datasets: [{
+                        data: [60176, 55626, 7146, 3444, 2555, 165],
+                        backgroundColor: ['#F53B98', '#f59e0b', '#57C1FA', '#8b5cf6', '#94a3b8', '#10b981'],
+                        borderColor: '#ffffff',
+                        borderWidth: 2,
+                        hoverOffset: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '55%',
+                    plugins: {
+                        legend: { position: 'bottom', labels: { padding: 12, usePointStyle: true, font: { size: 11 } } },
+                        tooltip: {
+                            callbacks: {
+                                label: (ctx) => {
+                                    const pct = ((ctx.raw / 129112) * 100).toFixed(1);
+                                    return ` ${ctx.label}：${fmtNum(ctx.raw)} 筆 (${pct}%)`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // 2. 北中南三區營業類別堆疊長條圖
+            renderRegionCategoryChart('percent');
+        }
+
+        function updateRegionCategoryMode(mode) {
+            currentCatMode = mode;
+            const btnPct = document.getElementById('btn-cat-percent');
+            const btnCnt = document.getElementById('btn-cat-count');
+            if (mode === 'percent') {
+                btnPct.className = 'px-3 py-1.5 text-xs font-semibold rounded-lg bg-white text-[#F53B98] shadow-sm transition-all';
+                btnCnt.className = 'px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition-all';
+            } else {
+                btnCnt.className = 'px-3 py-1.5 text-xs font-semibold rounded-lg bg-white text-[#F53B98] shadow-sm transition-all';
+                btnPct.className = 'px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition-all';
+            }
+            renderRegionCategoryChart(mode);
+        }
+
+        function renderRegionCategoryChart(mode) {
+            if (chartInstances.categoryByRegion) {
+                chartInstances.categoryByRegion.destroy();
+            }
+            const datasets = regionCategoryRaw.categories.map(cat => ({
+                label: cat.name,
+                backgroundColor: cat.color,
+                borderRadius: 3,
+                data: cat.counts.map((c, idx) =>
+                    mode === 'percent' ? Number(((c / regionCategoryRaw.totals[idx]) * 100).toFixed(1)) : c
+                ),
+                rawCounts: cat.counts
+            }));
+
+            chartInstances.categoryByRegion = new Chart(document.getElementById('chartCategoryByRegion'), {
+                type: 'bar',
+                data: {
+                    labels: regionCategoryRaw.labels,
+                    datasets: datasets
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    scales: {
+                        x: { stacked: true, grid: { display: false } },
+                        y: {
+                            stacked: true,
+                            max: mode === 'percent' ? 100 : undefined,
+                            grid: { color: '#f1f5f9' },
+                            ticks: {
+                                callback: (v) => mode === 'percent' ? v + '%' : fmtNum(v)
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: { position: 'bottom', labels: { usePointStyle: true, font: { size: 11 } } },
+                        tooltip: {
+                            callbacks: {
+                                label: (ctx) => {
+                                    const rawCount = ctx.dataset.rawCounts[ctx.dataIndex];
+                                    const pct = ((rawCount / regionCategoryRaw.totals[ctx.dataIndex]) * 100).toFixed(1);
+                                    return ` ${ctx.dataset.label}：${fmtNum(rawCount)} 筆 (${pct}%)`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // ---------------------------------------------------------------------
+        // 頁籤 04 圖表：中獎人特徵與店家排行
+        // ---------------------------------------------------------------------
+        const winnerStoreData = {
+            north: {
+                subtitle: '北區共 48 家中獎店家，其中 9 家重複中獎、39 家為單次中獎（81.3%）',
+                insight: '<strong>北區重點分析：</strong>百貨與量販表現最亮眼，遠東百貨花蓮店（7次）與家樂福花蓮店（4次）位居前二；超過八成（81.3%）為單次中獎店家，獎項分散度高，有效帶動中小型在地商家受惠。',
+                color: '#F53B98',
+                repeatCount: 9,
+                singleCount: 39,
+                stores: [
+                    { name: '遠東百貨花蓮店 (購)', count: 7 },
+                    { name: '家樂福花蓮店 (購)', count: 4 },
+                    { name: '愛買花蓮店 (購)', count: 2 },
+                    { name: '石屋燒肉 (食)', count: 2 },
+                    { name: '期香茶棧 (食)', count: 2 },
+                    { name: '樂娃商行 (購)', count: 2 },
+                    { name: 'STUDIO A花蓮門市 (購)', count: 2 },
+                    { name: '阿美麻糬-站前門市 (購)', count: 2 },
+                    { name: '花蓮縣餅中華門市 (購)', count: 2 }
+                ]
+            },
+            central: {
+                subtitle: '中區共 26 家中獎店家，其中 13 家重複中獎、13 家為單次中獎（50.0%）',
+                insight: '<strong>中區重點分析：</strong>觀光與農會通路表現最突出，遠雄海洋公園（9次）、光豐地區農會供銷部（8次）與理想大地渡假飯店（7次）名列前三；半數（50.0%）店家為單次中獎，涵蓋飯店、餐飲與伴手禮名店。',
+                color: '#57C1FA',
+                repeatCount: 13,
+                singleCount: 13,
+                stores: [
+                    { name: '遠雄海洋公園', count: 9 },
+                    { name: '花蓮縣光豐地區農會供銷部', count: 8 },
+                    { name: '理想大地渡假飯店', count: 7 },
+                    { name: 'Little Bar Food Truck 小吧商行', count: 5 },
+                    { name: '蘋果手雞花蓮店', count: 5 },
+                    { name: '美好花生', count: 4 },
+                    { name: '台糖花蓮觀光糖廠展售中心暨旅館', count: 3 },
+                    { name: '岩鄉商行', count: 2 },
+                    { name: '享吃雞蛋糕×雜貨精品小舖', count: 2 },
+                    { name: '拾豆屋（柏妮家手作工坊）', count: 2 },
+                    { name: '阿美麻糬-光復門市', count: 2 },
+                    { name: '鳳榮地區農會生鮮超市林榮分部', count: 2 },
+                    { name: '鳳榮地區農會', count: 2 }
+                ]
+            },
+            south: {
+                subtitle: '南區共 20 家中獎店家，其中 12 家重複中獎、8 家為單次中獎（40.0%）',
+                insight: '<strong>南區重點分析：</strong>農會超市與在地餐飲表現最亮眼，瑞穗鄉農會生鮮超市高達 15 次居全縣單店之冠，其次為富里鄉農會供銷部（7次）、期香茶棧玉里店與中城萬佳鄉早午餐（各 6 次），顯見日常採買與早午餐消費熱絡。',
+                color: '#d97706',
+                repeatCount: 12,
+                singleCount: 8,
+                stores: [
+                    { name: '花蓮縣瑞穗鄉農會生鮮超市', count: 15 },
+                    { name: '富里鄉農會供銷部', count: 7 },
+                    { name: '期香茶棧-玉里店', count: 6 },
+                    { name: '中城萬佳鄉早午餐店', count: 6 },
+                    { name: '玉里吳媽媽美食', count: 4 },
+                    { name: '美爽爽小吃店', count: 3 },
+                    { name: '花蓮縣玉溪地區農會超市', count: 3 },
+                    { name: '蘋果早午餐', count: 2 },
+                    { name: '必勝客花蓮玉里店', count: 2 },
+                    { name: '弘爺漢堡玉里和平店', count: 2 },
+                    { name: '綠之鄉茶飲店', count: 2 },
+                    { name: '松柏谷喫茶舖', count: 2 }
+                ]
+            }
+        };
+
+        function initTab4Charts() {
+            // 1. 性別比例
+            chartInstances.winnerGender = new Chart(document.getElementById('chartWinnerGender'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['女性', '男性'],
+                    datasets: [{
+                        data: [134, 58],
+                        backgroundColor: ['#F53B98', '#57C1FA'],
+                        borderColor: '#ffffff',
+                        borderWidth: 3,
+                        hoverOffset: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '62%',
+                    plugins: {
+                        legend: { position: 'bottom', labels: { usePointStyle: true, padding: 16 } },
+                        tooltip: {
+                            callbacks: {
+                                label: (ctx) => ` ${ctx.label}：${ctx.raw} 人 (${((ctx.raw / 192) * 100).toFixed(1)}%)`
+                            }
+                        }
+                    }
+                }
+            });
+
+            // 2. 年齡層分布
+            chartInstances.winnerAge = new Chart(document.getElementById('chartWinnerAge'), {
+                type: 'bar',
+                data: {
+                    labels: ['20歲以下', '20-29歲', '30-39歲', '40-49歲', '50歲以上'],
+                    datasets: [{
+                        label: '得獎人數',
+                        data: [2, 30, 58, 59, 43],
+                        backgroundColor: ['#cbd5e1', '#57C1FA', '#f472b6', '#F53B98', '#8b5cf6'],
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { stepSize: 15 } },
+                        x: { grid: { display: false } }
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: (ctx) => ` 得獎人數：${ctx.raw} 人 (${((ctx.raw / 192) * 100).toFixed(1)}%)`
+                            }
+                        }
+                    }
+                }
+            });
+
+            // 3. 居住地結構
+            chartInstances.winnerGeo = new Chart(document.getElementById('chartWinnerGeo'), {
+                type: 'bar',
+                data: {
+                    labels: ['花蓮北區', '花蓮南區', '花蓮中區', '外縣市-北部', '外縣市-中部', '外縣市-南部', '外縣市-東部'],
+                    datasets: [{
+                        label: '得獎人數',
+                        data: [56, 53, 30, 27, 13, 8, 5],
+                        backgroundColor: ['#db2777', '#F53B98', '#f472b6', '#0284c7', '#57C1FA', '#7dd3fc', '#bae6fd'],
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: { beginAtZero: true, grid: { color: '#f1f5f9' } },
+                        y: { grid: { display: false }, ticks: { font: { size: 11 } } }
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: (ctx) => ` 得獎人數：${ctx.raw} 人 (佔全體 ${((ctx.raw / 192) * 100).toFixed(1)}%)`
+                            }
+                        }
+                    }
+                }
+            });
+
+            // 4. 預設載入北區中獎店家排行
+            switchWinnerStoreRegion('north');
+        }
+
+        function switchWinnerStoreRegion(regionKey) {
+            const info = winnerStoreData[regionKey];
+            document.getElementById('storeRankSubtitle').textContent = info.subtitle;
+            document.getElementById('storeRankInsight').innerHTML = info.insight;
+
+            // 更新按鈕樣式
+            ['north', 'central', 'south'].forEach(k => {
+                const btn = document.getElementById('btn-store-' + k);
+                if (k === regionKey) {
+                    btn.className = 'store-region-btn px-4 py-2 text-xs font-semibold rounded-lg bg-[#F53B98] text-white shadow-sm transition-all';
+                } else {
+                    btn.className = 'store-region-btn px-4 py-2 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition-all';
+                }
+            });
+
+            // 繪製橫向排行榜
+            if (chartInstances.winnerStores) chartInstances.winnerStores.destroy();
+            chartInstances.winnerStores = new Chart(document.getElementById('chartWinnerStores'), {
+                type: 'bar',
+                data: {
+                    labels: info.stores.map(s => s.name),
+                    datasets: [{
+                        label: '中獎次數',
+                        data: info.stores.map(s => s.count),
+                        backgroundColor: info.color,
+                        borderRadius: 6,
+                        barPercentage: 0.72
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: { beginAtZero: true, ticks: { stepSize: 1 }, grid: { color: '#f1f5f9' } },
+                        y: { grid: { display: false }, ticks: { font: { size: 11 } } }
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: (ctx) => ` 累計中獎：${ctx.raw} 次`
+                            }
+                        }
+                    }
+                }
+            });
+
+            // 繪製重複 vs 單次中獎店家分散度
+            if (chartInstances.storeSpread) chartInstances.storeSpread.destroy();
+            const totalStores = info.repeatCount + info.singleCount;
+            chartInstances.storeSpread = new Chart(document.getElementById('chartStoreSpread'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['單次中獎店家', '重複中獎店家 (2次以上)'],
+                    datasets: [{
+                        data: [info.singleCount, info.repeatCount],
+                        backgroundColor: ['#cbd5e1', info.color],
+                        borderColor: '#ffffff',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '62%',
+                    plugins: {
+                        legend: { position: 'bottom', labels: { usePointStyle: true, font: { size: 11 } } },
+                        tooltip: {
+                            callbacks: {
+                                label: (ctx) => ` ${ctx.label}：${ctx.raw} 家 (${((ctx.raw / totalStores) * 100).toFixed(1)}%)`
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // ---------------------------------------------------------------------
+        // 頁籤 05 圖表：獎項兌換與處置情形
+        // ---------------------------------------------------------------------
+        function initTab5Charts() {
+            // 1. 第 1-12 期兌換率環形圖
+            chartInstances.redemption1 = new Chart(document.getElementById('chartRedemption1'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['已成功兌換 (83件)', '逾期未領／繳回並已加碼抽出 (1件)'],
+                    datasets: [{
+                        data: [83, 1],
+                        backgroundColor: ['#10b981', '#f59e0b'],
+                        borderColor: '#ffffff',
+                        borderWidth: 3,
+                        hoverOffset: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '65%',
+                    plugins: {
+                        legend: { position: 'bottom', labels: { usePointStyle: true, padding: 14 } },
+                        tooltip: {
+                            callbacks: {
+                                label: (ctx) => ` ${ctx.label}：佔 ${((ctx.raw / 84) * 100).toFixed(1)}%`
+                            }
+                        }
+                    }
+                }
+            });
+
+            // 2. 兩階段獎品規模對比
+            chartInstances.prizeScale = new Chart(document.getElementById('chartPrizeScale'), {
+                type: 'bar',
+                data: {
+                    labels: ['第 1–12 期（已結案）', '第 13–24 期（待更新）'],
+                    datasets: [
+                        {
+                            label: '已成功兌換',
+                            data: [83, 0],
+                            backgroundColor: '#10b981',
+                            borderRadius: 6
+                        },
+                        {
+                            label: '逾期繳回（已加碼抽出）',
+                            data: [1, 0],
+                            backgroundColor: '#f59e0b',
+                            borderRadius: 6
+                        },
+                        {
+                            label: '兌換統計待更新',
+                            data: [0, 108],
+                            backgroundColor: '#cbd5e1',
+                            borderRadius: 6
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: { stacked: true, grid: { display: false } },
+                        y: { stacked: true, beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { stepSize: 25 } }
+                    },
+                    plugins: {
+                        legend: { position: 'bottom', labels: { usePointStyle: true, font: { size: 11 } } },
+                        tooltip: {
+                            callbacks: {
+                                label: (ctx) => {
+                                    if (ctx.raw === 0) return null;
+                                    return ` ${ctx.dataset.label}：${ctx.raw} 件`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // =====================================================================
+        // 頁面載入完成後初始化預設第一頁籤圖表
+        // =====================================================================
+        window.addEventListener('DOMContentLoaded', () => {
+            initTabCharts('tab1');
+            initializedTabs.add('tab1');
+        });
+    </script>
+</body>
+</html>
